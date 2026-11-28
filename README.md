@@ -2,40 +2,52 @@
 
 Statische Seite (`index.html`) + zwei Vercel-Funktionen:
 
-- `api/marks.js` – speichert die Haken (welcher Shop ist auf welcher Seite eingetragen).
+- `api/marks.js` – speichert die Haken (welcher Shop ist auf welcher Seite eingetragen) und die Liste der eigenen Shops.
 - `api/competitors.js` – Wettbewerber hinzufügen und **alle** ihre Backlinks über die Ahrefs API abrufen.
 
 ## Deploy auf Vercel
 1. Ordner in ein GitHub-Repo hochladen (oder `npx vercel` im Ordner ausführen).
 2. Auf vercel.com: **Add New → Project →** Repo importieren → **Deploy** (keine Build-Einstellungen nötig).
-3. Speichern aktivieren: im Projekt **Storage → Create Database → Upstash (Redis)** → mit dem Projekt verbinden. Vercel setzt die Variablen automatisch.
-4. Wettbewerber automatisch abrufen: **Settings → Environment Variables →** `AHREFS_API_KEY` = API-Schlüssel aus Ahrefs (**Account settings → API keys**).
-5. Empfohlen, sobald `AHREFS_API_KEY` gesetzt ist: `TRACKER_PIN` = eigene PIN. Dann kann nur speichern und Ahrefs-Units verbrauchen, wer die PIN kennt.
-6. **Redeploy**, fertig.
+3. Die App funktioniert jetzt schon (Haken werden dann nur im jeweiligen Browser gespeichert).
+   Alles Weitere zeigt die App selbst unter **„Einrichtung“** (oben rechts, z. B. „Einrichtung 1/3“) – mit Schritt-für-Schritt-Anleitung,
+   Kopier-Knöpfen für die Variablennamen und einem Test-Knopf:
+   - **Wettbewerber automatisch laden:** *Settings → Environment Variables →* `AHREFS_API_KEY` = API-Schlüssel aus Ahrefs
+     (*Account settings → API keys*, https://app.ahrefs.com/account/api-keys). Ein vertippter Name (z. B. `AHREFS_PI_KEY`) wird erkannt und angezeigt.
+   - **Abgleich zwischen Geräten:** *Storage → Create Database → Upstash (Redis)* → mit dem Projekt verbinden. Haken, Shops und Wettbewerber,
+     die vorher nur im Browser lagen, werden beim ersten Laden automatisch übernommen.
+   - **Passwort (empfohlen, sobald der Ahrefs-Schlüssel gesetzt ist):** `TRACKER_PIN` = eigenes Passwort. Dann kann nur ändern
+     und Ahrefs-Guthaben verbrauchen, wer es kennt.
+4. Nach jeder Änderung an den Variablen: *Deployments → ⋯ → Redeploy*.
 
-Ohne Datenbank funktioniert die Seite auch, speichert Haken und Wettbewerber dann aber nur im jeweiligen Browser.
-Sprache: `/#ar` (Arabisch) oder `/#de` (Deutsch).
+Sprache: `/#ar` (Arabisch) oder `/#de` (Deutsch). Beim ersten Öffnen erklärt „So funktioniert’s“ die drei Begriffe.
 
-## Wettbewerber hinzufügen
-Oben bei „Wettbewerber“ auf **+ Wettbewerber** klicken (oder das Regler-Symbol für die Verwaltung).
+## Bedienung
+- **Meine Shops** (grüne Karte): oben auswählen, für welchen Shop gerade eingetragen wird. „Bearbeiten“ öffnet
+  **„Meine Shops & Wettbewerber“** – ein Fenster mit zwei Reitern:
+  - Shops hinzufügen, **löschen** (mit Bestätigung, 10 Sekunden rückgängig, danach unter „Zuletzt gelöscht“ zurückholbar –
+    die Haken eines gelöschten Shops bleiben gespeichert) und **zu den Wettbewerbern verschieben**.
+  - Wettbewerber hinzufügen, aktualisieren, **löschen** (Papierkorb „Gelöscht“: die letzten 5, 30 Tage, ohne neuen Abruf zurückholbar)
+    und **zu den eigenen Shops verschieben**.
+  - Wird eine Domain in die falsche Liste getippt, zeigt die App das sofort an und bietet das Verschieben mit einem Klick an.
+- **Wettbewerber hinzufügen:** Domain eingeben → **Prüfen** → Anzahl der Seiten, Anteil am restlichen Ahrefs-Guthaben →
+  **Laden**. Ohne API-Schlüssel: Bericht in Ahrefs öffnen (Link in der App), als CSV exportieren und ins Fenster ziehen.
+- **Liste:** Offen / Erledigt ✓ / Alle, Suche, „Filtern & sortieren“ (Stärke, neue Seiten, mehrere Wettbewerber,
+  „schon gelistet“, „Ausgeblendet (Spam)“). Ein Klick auf eine Zeile zeigt Details (Stärke, Besucher, Link-Art,
+  Seiten der Wettbewerber, Link kopieren, als Spam ausblenden). Abgehakte Zeilen bleiben bis zum nächsten Filterwechsel sichtbar.
+- Rückgängig: Knopf in der Meldung unten oder ⌘Z / Strg+Z (Meldung pausiert, solange die Maus darauf liegt).
 
-1. Domain oder Shop-URL eingeben → **Prüfen**. Angezeigt werden DR, Anzahl verweisender Domains, Backlinks,
-   die geschätzten Kosten in API-Units und die Units, die diesen Monat noch übrig sind.
-2. Auswählen: alle Domains oder nur die stärksten (Top 500/1000/…), mit oder ohne Besucherzahlen
-   (Besucherzahlen kosten bei Ahrefs 3× so viel: 15 statt 5 Units pro Domain).
-3. **Abrufen**. Die Seite holt einen Link pro verweisender Domain (stärkste zuerst), sortiert Spam aus
-   (Ahrefs-Spam-Kennzeichen + Muster wie Linkfarmen) und markiert, was der eigene Shop schon hat.
-   Das Fenster darf währenddessen geschlossen werden.
-4. Ergebnis: neue Chancen, starke Chancen (DR 30+), Überschneidungen mit anderen Wettbewerbern, Spam.
-   **Chancen anzeigen** filtert die Liste auf diesen Wettbewerber.
+## Technik
+Optionale Variable: `AHREFS_MAX_ROWS` (Standard 20000, höchstens 25000) begrenzt die Seiten pro Abruf.
 
-Weitere Funktionen:
-- **Aktualisieren** (↻) holt die Daten erneut; neu hinzugekommene Domains bekommen das Etikett „Neu“ und einen eigenen Filter.
-- **Entfernen** lässt sich 8 Sekunden lang rückgängig machen; entfernte Stand-Wettbewerber lassen sich wiederherstellen.
-- **Spam-Korrektur**: ⊘ an einer Zeile verschiebt sie in „Spam“, dort holt „Kein Spam“ sie zurück.
-- Filter **Bei mehreren Wettbewerbern** und Sortierung **Mehrere Wettbewerber zuerst**: Seiten, die mehrere Wettbewerber verlinken, sind meist die besten Chancen.
-- **Ohne API-Schlüssel**: in Ahrefs Site Explorer → Backlinks („One link per domain“) oder Referring domains als CSV exportieren
-  und die Datei in das Fenster ziehen. UTF-16- und UTF-8-Exporte werden erkannt.
+Redis-Schlüssel:
+- `tracker:marks` (Hash: Domain → `{Shop: ISO-Datum}`) – wird von Shop-Änderungen nie berührt.
+- `tracker:stores:v2` = `{"v":2,"list":[…],"removed":[{"d","at","i"}],"at":ISO}` – vollständige Shop-Liste (ein reines Array der Vorversion wird weiter gelesen);
+  `tracker:stores` spiegelt die Liste für ältere geöffnete Seiten.
+- `tracker:comps`, `tracker:bl:<domain>:<n>` (Zeilen in Blöcken), `tracker:comps:hidden`, `tracker:comps:trash`, `tracker:spam`, `tracker:own`.
 
-Optionale Variable: `AHREFS_MAX_ROWS` (Standard 20000, höchstens 25000) begrenzt die Domains pro Abruf.
-Gespeichert wird in Upstash unter `tracker:comps`, `tracker:bl:<domain>:<n>`, `tracker:spam`, `tracker:own`.
+API:
+- `POST /api/marks` `{storeOp:"add"|"remove"|"restore", domain, seed?, index?}` – einzelne Shop-Änderung (Geräte überschreiben sich nicht);
+  `{storeList}` – ganze Liste; `{stores}` – alte Form (fügt hinzu, holt Gelöschtes nie zurück); `{batch}` – Haken zusammenführen (nur ergänzen);
+  `{domain, marks}` – Haken einer Seite.
+- `GET /api/competitors?test=ahrefs` – prüft den Schlüssel (ohne PIN, ohne Units) und meldet die übrigen Units.
+- `POST /api/competitors` `{action: "preview" | "pull" | "import" | "remove" | "restore" | "purge" | "unhide" | "spam", …}`.
