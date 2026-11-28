@@ -55,5 +55,8 @@ API:
   `X-Tracker-Pin` (arabische Ziffern und Leerzeichen am Rand werden angeglichen, nach 10 Fehlversuchen 15 Minuten Sperre).
 - Wettbewerber-Zeilen werden je Abruf unter einer neuen Generation gespeichert (`tracker:bl:<domain>:<gen>:<n>`);
   ein abgebrochener Abruf beschädigt die vorhandenen Daten nicht.
-- Fällt der Server aus, nachdem der Abgleich schon lief, zeigt die Seite den letzten abgeglichenen Stand (nur lesen) und versucht es weiter.
+- Fällt der Server aus, nachdem der Abgleich schon lief, zeigt die Seite den letzten abgeglichenen Stand von Haken, Shops und Wettbewerbern
+  (nur lesen, im Browser zwischengespeichert) und versucht es weiter. Meldet der Server dagegen „keine Datenbank“, gilt wieder der Browser-Stand.
+- Wird ein Shop zu den Wettbewerbern verschoben, merkt sich die Seite das: Wird sie während des Abrufs geschlossen, wird das Verschieben beim nächsten Öffnen abgeschlossen.
 - `POST /api/competitors` `{action: "preview" | "pull" | "import" | "remove" | "restore" | "purge" | "unhide" | "spam", …}`.
+  `remove` mit `snap: true` (vorgegebener Wettbewerber) blendet ihn zusätzlich aus, damit nach dem Löschen eines aktualisierten Stands nicht der alte Stand zurückkommt.

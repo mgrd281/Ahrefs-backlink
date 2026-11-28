@@ -244,7 +244,7 @@ html{scroll-padding-top:calc(var(--topbar-h) + 72px);scroll-padding-bottom:96px}
 /* sheet: desktop modal / phone bottom sheet */
 dialog.sheet{border:1px solid var(--line);padding:0;background:var(--surface);color:var(--ink);box-shadow:var(--sh-3);width:min(600px,calc(100vw - 32px));max-height:min(780px,calc(100dvh - 48px));border-radius:var(--r-xl)}
 dialog.sheet[open]{display:flex;flex-direction:column;overflow-x:hidden}
-dialog.sheet:has(.toast.show) .sheet-b{padding-bottom:96px}
+dialog.sheet:has(.toast.show) .sheet-b{padding-bottom:96px;scroll-padding-bottom:110px}
 .pacts .btn,.guard .btn,.cq .btn{white-space:normal;text-align:center}
 .finfo .spin{vertical-align:-2px}
 dialog.sheet::backdrop{background:var(--backdrop)}
@@ -280,7 +280,8 @@ html[dir="rtl"] input[dir="ltr"]:placeholder-shown{text-align:right}
 .item .av{width:32px;height:32px;border-radius:9px;background:var(--c);color:var(--on-shop);display:grid;place-items:center;font-weight:700}
 .item .info{min-width:0;display:grid}
 .item .nm{font-weight:700;text-align:start;display:flex;align-items:center;flex-wrap:wrap;gap:2px 6px;min-width:0}
-.item .nm bdi{overflow-wrap:anywhere}
+.item .nm bdi{overflow-wrap:break-word;min-width:0}
+@media (min-width:761px){ #cdlg .item{grid-template-columns:auto minmax(0,1fr)} #cdlg .item > .acts{grid-column:1/-1;justify-content:flex-start;padding-inline-start:44px} }
 .item button.nm{border:0;background:none;padding:6px 0;cursor:pointer;color:var(--ink)}
 .item .meta{font-size:var(--fs-13);color:var(--ink-3)} .item .meta > span{unicode-bidi:isolate}
 .item .curb{font-size:12px;font-weight:700;background:var(--brand-soft);color:var(--brand-600);border-radius:var(--r-full);padding:1px 8px;flex:none}
@@ -428,7 +429,7 @@ html[dir="rtl"] input[dir="ltr"]:placeholder-shown{text-align:right}
 /* phone */
 @media (max-width:760px){
   html{scroll-padding-top:72px}
-  .topbar{position:static} .logo{display:none} .tbtn .t,.fbtn .t,.hbtn .t{display:none} .tbtn{padding:0 10px;height:44px;min-width:44px} .setup .gear{display:inline-flex}
+  .topbar{position:static} .logo{display:none} .tbtn .t,.fbtn .t,.hbtn .t,.edit .t{display:none} .cstrip .edit{width:44px;padding:0;justify-content:center} .tbtn{padding:0 10px;height:44px;min-width:44px} .setup .gear{display:inline-flex}
   .setup-row details > summary{min-height:44px} .unspam,.envname .copy{min-height:40px}
   .langsw{background:none;padding:0} .langsw [aria-pressed="true"]{display:none} .langsw button{border:1px solid var(--line);background:var(--surface);height:44px;min-width:44px}
   .langsw .long{display:none} .langsw .short{display:inline}
@@ -497,7 +498,7 @@ html[dir="rtl"] input[dir="ltr"]:placeholder-shown{text-align:right}
   <section class="cstrip">
     <span class="lbl" id="compL"><span data-i="BINO"></span><span data-t="rowComps"></span></span>
     <div class="cchips" id="comps" role="group" aria-labelledby="compL"></div>
-    <button type="button" class="edit" data-lists="comps" data-k="lists-comps"><span data-i="EDIT"></span><span data-t="editBtn"></span></button>
+    <button type="button" class="edit" data-lists="comps" data-k="lists-comps"><span data-i="EDIT"></span><span class="t" data-t="editBtn"></span></button>
   </section>
 
   <div class="toolbar" id="toolbar">
@@ -567,6 +568,7 @@ html[dir="rtl"] input[dir="ltr"]:placeholder-shown{text-align:right}
   <span class="grab" aria-hidden="true"></span>
   <div class="sheet-h"><h2 id="suT" data-t="setupT"></h2><button type="button" class="x" data-close><span data-i="X"></span></button></div>
   <div class="sheet-b" id="suBody"></div>
+  <p class="sr" id="suLive" role="status" aria-live="polite"></p>
 </dialog>
 
 <dialog class="sheet" id="help" aria-labelledby="hT">
@@ -691,7 +693,7 @@ const T = {
     errUnits: "لا يوجد رصيد كافٍ في Ahrefs هذا الشهر.", errAhrefs: "تعذّر الوصول إلى Ahrefs ({s}). حاولي لاحقاً.", errLimit: "وصلتِ للحد الأقصى ({n} منافساً). احذفي منافساً أولاً.",
     errNet: "انقطع الاتصال أو استغرق الجلب وقتاً طويلاً. جرّبي عدداً أقل من المواقع.", errStore: "تعذّر الحفظ. حاولي مرة أخرى.",
     errSave: "لم يُحفظ التغيير. تحققي من الاتصال وحاولي مرة أخرى.", roMsg: "يمكنكِ المشاهدة فقط.", pinlock: "محاولات كثيرة بكلمة سر خاطئة. حاولي بعد 15 دقيقة.",
-    offline: "تعذّر الاتصال بالمزامنة. نعرض آخر نسخة محفوظة ونعيد المحاولة…", offlineS: "غير متصل", rowsErr: "تعذّر تحميل بيانات {d}.", rowsRetry: "حاولي مرة أخرى", lsFullTick: "مساحة المتصفح ممتلئة، فلم تُحفظ العلامة. احذفي منافساً مستورداً أو فعّلي المزامنة من «الإعداد».",
+    offline: "تعذّر الاتصال بالمزامنة. نعرض آخر نسخة محفوظة ونعيد المحاولة…", offlineS: "غير متصل", lsFullShop: "مساحة المتصفح ممتلئة، فلم يُحفظ التغيير. احذفي منافساً مستورداً أو فعّلي المزامنة من «الإعداد».", waitLoad: "لحظة، ما زلنا نحمّل البيانات…", suSDown: "مفعّلة، لكن الخادم لا يردّ الآن — نعيد المحاولة تلقائياً.", suPTRec: "قفل التعديل بكلمة سر (موصى به)", setupTopRec: "التطبيق يعمل الآن ✓ — بقيت خطوة ننصح بها.", offlineRows: "بيانات {d} غير محفوظة على هذا الجهاز، وستظهر عند عودة الاتصال.", rowsErr: "تعذّر تحميل بيانات {d}.", rowsRetry: "حاولي مرة أخرى", lsFullTick: "مساحة المتصفح ممتلئة، فلم تُحفظ العلامة. احذفي منافساً مستورداً أو فعّلي المزامنة من «الإعداد».",
     lsFull: "مساحة المتصفح ممتلئة، فلم تُحفظ بيانات المنافس على هذا الجهاز. فعّلي المزامنة من «الإعداد».",
     // setup
     setupT: "الإعداد", setupTop: "التطبيق يعمل الآن ✓ — الخطوات التالية اختيارية وتضيف مزايا.",
@@ -833,7 +835,7 @@ const T = {
     errUnits: "Nicht genug Ahrefs-Guthaben für diesen Monat.", errAhrefs: "Ahrefs nicht erreichbar ({s}). Bitte später erneut versuchen.", errLimit: "Höchstens {n} Wettbewerber möglich. Bitte zuerst einen entfernen.",
     errNet: "Verbindung abgebrochen oder Laden dauerte zu lange. Weniger Seiten wählen und erneut versuchen.", errStore: "Speichern fehlgeschlagen. Bitte erneut versuchen.",
     errSave: "Änderung nicht gespeichert. Bitte Verbindung prüfen und erneut versuchen.", roMsg: "Nur-Lese-Ansicht.", pinlock: "Zu viele falsche Versuche. Bitte in 15 Minuten erneut versuchen.",
-    offline: "Abgleich gerade nicht erreichbar. Der letzte Stand wird angezeigt, neuer Versuch läuft…", offlineS: "Offline", rowsErr: "Daten von {d} konnten nicht geladen werden.", rowsRetry: "Erneut versuchen", lsFullTick: "Browser-Speicher voll – der Haken wurde nicht gespeichert. Einen importierten Wettbewerber löschen oder unter „Einrichtung“ den Abgleich aktivieren.",
+    offline: "Abgleich gerade nicht erreichbar. Der letzte Stand wird angezeigt, neuer Versuch läuft…", offlineS: "Offline", lsFullShop: "Browser-Speicher voll – die Änderung wurde nicht gespeichert. Einen importierten Wettbewerber löschen oder unter „Einrichtung“ den Abgleich aktivieren.", waitLoad: "Einen Moment – die Daten werden noch geladen…", suSDown: "Eingerichtet, aber gerade nicht erreichbar – neuer Versuch läuft automatisch.", suPTRec: "Bearbeiten mit Passwort sperren (empfohlen)", setupTopRec: "Die App funktioniert bereits ✓ – ein empfohlener Schritt fehlt noch.", offlineRows: "Die Daten von {d} sind auf diesem Gerät nicht gespeichert – sie erscheinen, sobald die Verbindung zurück ist.", rowsErr: "Daten von {d} konnten nicht geladen werden.", rowsRetry: "Erneut versuchen", lsFullTick: "Browser-Speicher voll – der Haken wurde nicht gespeichert. Einen importierten Wettbewerber löschen oder unter „Einrichtung“ den Abgleich aktivieren.",
     lsFull: "Browser-Speicher voll – Wettbewerberdaten wurden auf diesem Gerät nicht gespeichert. Unter „Einrichtung“ den Abgleich aktivieren.",
     setupT: "Einrichtung", setupTop: "Die App funktioniert bereits ✓ – die folgenden Schritte sind optional.",
     suAT: "Wettbewerber automatisch aus Ahrefs laden", suAOk: "Aktiv · diesen Monat übrig: {u} Ahrefs-Einheiten", suAOk0: "Aktiv ✓",
@@ -935,7 +937,7 @@ let shown = PAGE;
 
 /* competitors */
 let srv = null;            // capabilities of /api/competitors (null = no server)
-let cmode = "loading";     // loading | db | local
+let cmode = "loading";     // loading | db | local | offline (last synced copy, read-only)
 let remote = { list: [], hidden: [], over: {}, own: {}, trash: [] };
 const rowsCache = new Map();   // competitor -> {at, rows}
 let COMPS = [], E = [], EM = new Map(), OWN = new Map();
@@ -1018,7 +1020,9 @@ const normPin = v => String(v || "").normalize("NFKC").replace(/[\u0660-\u0669]/
 const pinHeader = () => encodeURIComponent(normPin(getPin()));
 const serverPin = () => !!((srv && srv.pin) || (srvMarks && srvMarks.pin));
 const PIN_KEY = "karinex-tracker-pin";
-const LS = "karinex-si24-v2", LS_OLD = "karinex-si24-done", LS_CUR = "karinex-si24-cur", LSC = "karinex-comps-v1", LSDB = "karinex-db-cache-v1";
+const LS = "karinex-si24-v2", LS_OLD = "karinex-si24-done", LS_CUR = "karinex-si24-cur", LSC = "karinex-comps-v1", LSDB = "karinex-db-cache-v1", LSDBC = "karinex-db-comps-v1", SYNC_OFF = "karinex-sync-off", PMOVE = "karinex-pending-move";
+const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const lsSet = (k, v) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); return true; } catch (e) { return false; } };
 
 function normDomain(raw) {
   let s = String(raw || "").trim().toLowerCase();
@@ -1177,7 +1181,7 @@ function renderComps() {
   $("#comps").innerHTML =
     `<button type="button" class="cchip all" data-comp="" data-k="chip:" aria-pressed="${!comp}">${esc(t("allComps"))} <span class="n">${NF.format(all)}</span></button>` +
     COMPS.map(c => {
-      const spinning = c.loading || (pulling && pulling.d === c.d);
+      const spinning = (c.loading && cmode !== "offline") || (pulling && pulling.d === c.d);
       return `<button type="button" class="cchip" data-comp="${esc(c.d)}" data-k="chip:${esc(c.d)}" aria-pressed="${comp === c.d}" title="${esc(t("compChipT"))}">${spinning ? '<span class="spin" aria-hidden="true"></span>' : favicon(c.d)}<bdi dir="ltr">${esc(c.d)}</bdi> <span class="n">${c.loading ? "…" : NF.format(m.get(c.d) || 0)}</span></button>`;
     }).join("") + busy;
 }
@@ -1216,6 +1220,7 @@ function announce() {
 }
 
 function renderToolbar() {
+  const fk = activeKey();
   const c = counts();
   const seg = $("#seg"), bb = $("#backbar");
   if (special) {
@@ -1237,6 +1242,7 @@ function renderToolbar() {
     if (flags.multi) toks.push(["multi", t("fMulti")]);
   }
   $("#tokens").innerHTML = toks.map(([k, l]) => `<button type="button" class="token" data-untok="${k}" data-k="tok:${k}" aria-label="${esc(t("tokRemoveA", { f: l }))}">${esc(l)} ${I.X}</button>`).join("");
+  restoreKey(fk);
 }
 
 function listRows() { const qq = q.trim().toLowerCase(); return E.filter(x => pass(x) && (!qq || x.d.includes(qq))).sort(SORTS[sort] || SORTS.dr); }
@@ -1282,10 +1288,13 @@ function renderList(keep) {
   if (!keep) shown = PAGE;
   const v = $("#view");
   const focusK = activeKey();
+  const fKind = focusK ? focusK.split(":")[0] : "";
+  const fIdx = ["ck", "row", "open"].includes(fKind) ? lastRows.findIndex(r => focusK === fKind + ":" + r.d) : -1;   // row that had focus
   const qq = q.trim();
   const compLoading = comp && (COMPS.find(c => c.d === comp) || {}).loading || (cmode === "loading" && comp && !COMPS.some(c => c.d === comp));
   const anyLoading = COMPS.some(c => c.loading);
-  const note = anyLoading && !compLoading ? `<div class="hint" style="display:flex;gap:8px;align-items:center;margin:0 0 8px"><span class="spin" aria-hidden="true"></span>${esc(t("loadingRows"))}</div>` : "";
+  const note = anyLoading && !compLoading && cmode !== "offline" ? `<div class="hint" style="display:flex;gap:8px;align-items:center;margin:0 0 8px"><span class="spin" aria-hidden="true"></span>${esc(t("loadingRows"))}</div>` : "";
+  if (compLoading && cmode === "offline") { v.innerHTML = `<div class="empty-state"><span class="ic neutral">${I.ALERT}</span><h3>${fillH("offlineRows", { d: bdi(comp) })}</h3></div>`; lastRows = []; return; }
   if (compLoading && (rowsErr.get(comp) || 0) >= 2) { v.innerHTML = `<div class="empty-state"><span class="ic neutral">${I.ALERT}</span><h3>${fillH("rowsErr", { d: bdi(comp) })}</h3><button type="button" class="btn pri" data-rowsretry="${esc(comp)}" data-k="rowsretry">${esc(t("rowsRetry"))}</button></div>`; lastRows = []; return; }
   if (compLoading) { v.innerHTML = skeleton(); lastRows = []; return; }
   if (!COMPS.length && cmode !== "loading") { v.innerHTML = emptyHTML("comps"); lastRows = []; return; }
@@ -1295,7 +1304,7 @@ function renderList(keep) {
     const lim = rows.slice(0, shown * 4);
     v.innerHTML = note + (rows.length ? `<ul class="spamgrid">${lim.map(x => {
       const u = safeUrl(Object.values(x.l).find(Boolean));
-      return `<li><span class="sl">${u ? `<a href="${esc(u)}" target="_blank" rel="noopener"><bdi dir="ltr">${esc(x.d)}</bdi></a>` : `<bdi dir="ltr">${esc(x.d)}</bdi>`}${mode === "ro" ? "" : `<button type="button" class="unspam" data-unspam="${esc(x.d)}" aria-label="${esc(t("unspamA", { d: x.d }))}">${esc(t("unspam"))}</button>`}</span><span class="dr"><bdi dir="ltr">${NF.format(Math.round(x.dr))}</bdi></span></li>`;
+      return `<li><span class="sl">${u ? `<a href="${esc(u)}" target="_blank" rel="noopener"><bdi dir="ltr">${esc(x.d)}</bdi></a>` : `<bdi dir="ltr">${esc(x.d)}</bdi>`}${mode === "ro" ? "" : `<button type="button" class="unspam" data-unspam="${esc(x.d)}"${cmode === "db" || cmode === "local" ? "" : ' aria-disabled="true"'} aria-label="${esc(t("unspamA", { d: x.d }))}">${esc(t("unspam"))}</button>`}</span><span class="dr"><bdi dir="ltr">${NF.format(Math.round(x.dr))}</bdi></span></li>`;
     }).join("")}</ul>` + (rows.length > lim.length ? `<button type="button" class="more-btn" id="moreBtn">${esc(t("more", { n: NF.format(rows.length - lim.length) }))}</button>` : "") : emptyHTML("filter"));
   } else if (!rows.length) {
     const plain = !qq && !refineCount() && !special;
@@ -1306,6 +1315,9 @@ function renderList(keep) {
       (rows.length > lim.length ? `<button type="button" class="more-btn" id="moreBtn">${esc(t("more", { n: NF.format(rows.length - lim.length) }))}</button>` : "");
   }
   restoreKey(focusK);
+  if (fIdx >= 0 && rows.length && (document.activeElement === document.body || !document.contains(document.activeElement))) {
+    restoreKey("row:" + rows[Math.min(fIdx, rows.length - 1)].d);   // the row left this view (e.g. unticked under "done"): go to its neighbour, not to the page start
+  }
   const mb = document.getElementById("moreBtn");
   if (moreObs) moreObs.disconnect();
   if (mb && "IntersectionObserver" in window) {
@@ -1316,6 +1328,7 @@ function renderList(keep) {
 
 /* next step (desktop): the first open site of the current list */
 function renderNext() {
+  const fk = activeKey();
   const box = $("#next"), hero = $("#hero");
   const x = !special && view === "open" && mode !== "ro" && !q.trim() ? lastRows.find(r => !isDone(r.d) && !skipped.has(r.d)) : null;
   hero.classList.toggle("has-next", !!x);
@@ -1325,14 +1338,39 @@ function renderNext() {
     <div class="ndom">${favicon(x.d)}<bdi dir="ltr">${esc(x.d)}</bdi></div>
     <div class="nmeta"><span class="str s${sv}">${esc(t("s" + sv))} <b><bdi dir="ltr">${NF.format(Math.round(x.dr))}</bdi></b></span>${x.tr > 0 ? `<span>${esc(t("visitsC", { x: pl("visits", x.tr >= 1000 ? 1000 : x.tr, NFC.format(x.tr)) }))}</span>` : ""}${order.length ? `<span>${fillH("mentions", { c: bdi(shortName(order[0])) })}</span>` : ""}</div>
     <div class="acts"><a class="btn pri ext" href="${esc(urlOf(x))}" target="_blank" rel="noopener" data-k="next:open">${esc(t("nextOpen"))} ${I.OPEN}</a>
-      <button type="button" class="btn" data-nextdone="${esc(x.d)}" data-k="next:done"${pending.has(x.d) || mode === "loading" || mode === "offline" ? ' aria-disabled="true"' : ""}>${esc(t("nextDone"))}</button>
+      <button type="button" class="btn" data-nextdone="${esc(x.d)}" data-k="next:done" aria-label="${esc(t("nextDone") + " – " + x.d)}"${pending.has(x.d) || mode === "loading" || mode === "offline" ? ' aria-disabled="true"' : ""}>${esc(t("nextDone"))}</button>
       <button type="button" class="btn ghost" data-nextskip="${esc(x.d)}" data-k="next:skip">${esc(t("nextSkip"))}</button></div>`;
+  restoreKey(fk);
 }
 
 function renderAll() {
   const k = activeKey();
   renderStores(); renderComps(); renderSummary(); renderToolbar(); renderList(true); renderNext(); renderSave(); renderSetup();
   restoreKey(k);
+  scheduleCache();
+}
+// last synced state for the read-only offline view (written after every confirmed change, not only on the 30 s poll)
+let cacheTimer = null, dbCacheSig = "", compsCacheSig = "";
+function scheduleCache() { clearTimeout(cacheTimer); cacheTimer = setTimeout(saveCaches, 800); }
+function saveCaches() {
+  if (mode === "db" && !pending.size && !storeBusy) {
+    const o = JSON.stringify({ stores, removed: removedStores, done: Object.fromEntries(done) });
+    if (o !== dbCacheSig && lsSet(LSDB, o)) dbCacheSig = o;
+  }
+  if (cmode === "db" && !pulling && !cBusy) {
+    const have = remote.list.map(m => { const rc = rowsCache.get(m.d); return rc && rc.at === m.at ? m.at : ""; });
+    const sig = JSON.stringify([remote, have, srv]);
+    if (sig === compsCacheSig) return;
+    const rows = {}; let size = 0;
+    for (const m of remote.list) {   // rows only while they fit comfortably next to everything else
+      const rc = rowsCache.get(m.d); if (!rc || rc.at !== m.at) continue;
+      const n = rc.rows.length * 120; if (size + n > 1500000) continue;
+      size += n; rows[m.d] = rc;
+    }
+    const o = { list: remote.list, hidden: remote.hidden, over: remote.over, own: remote.own, trash: remote.trash, srv, rows };
+    if (lsSet(LSDBC, JSON.stringify(o))) compsCacheSig = sig;
+    else { o.rows = {}; if (lsSet(LSDBC, JSON.stringify(o))) compsCacheSig = sig; }
+  }
 }
 
 /* ================= notice (real errors only) ================= */
@@ -1357,6 +1395,18 @@ function reparentToast() {
   }
 }
 function hideToast() { clearTimeout(toastTimer); $("#toast").classList.remove("show"); undoFn = null; toastUndo = false; }
+// keyboard focus: remember the last control (outside the toast) and go back to it when an action re-rendered it away
+let lastFocusKey = null;
+document.addEventListener("focusin", e => { const el = e.target; if (!(el instanceof Element) || el.closest("#toast")) return; const k = el.closest("[data-k]"); if (k) lastFocusKey = k.dataset.k; });
+function refocus(k) {
+  const a = document.activeElement, dlg = topDialog();
+  const lost = !a || a === document.body || !document.contains(a) || a.closest("#toast") || a.closest("[hidden]") || (dlg && !dlg.contains(a));
+  if (!lost) return;
+  let el = k ? document.querySelector(`[data-k="${CSS.escape(k)}"]`) : null;
+  if (el && (el.disabled || el.closest("[hidden]") || (dlg && !dlg.contains(el)))) el = null;
+  if (!el && dlg) el = dlg.id === "cdlg" ? (tab === "shops" ? $("#sIn") : $("#cIn")) : dlg.querySelector(".sheet-b [data-k], .sheet-f [data-k], .sheet-h .x");
+  if (el && !el.disabled) el.focus({ preventScroll: true });
+}
 function toast(html, fn, label) {
   reparentToast();
   const el = $("#toast");
@@ -1494,6 +1544,7 @@ async function toggle(d) {
 /* ================= shops: one mutation path ================= */
 async function storeOp(op, d, o = {}) {
   if (mode === "offline") { showErr(t("offline")); return false; }
+  if (mode === "loading") { showErr(t("waitLoad")); return false; }
   if (mode === "local") loadLocal();
   const prev = { stores: stores.slice(), removed: removedStores.slice(), cur };
   if (op === "remove") {
@@ -1513,7 +1564,7 @@ async function storeOp(op, d, o = {}) {
   if (!stores.includes(cur)) setCur(stores[0]);
   clearJust();
   if (mode !== "db") {
-    if (!saveLocal()) { stores = prev.stores; removedStores = prev.removed; setCur(prev.cur); showErr(t("lsFullTick")); }
+    if (!saveLocal()) { stores = prev.stores; removedStores = prev.removed; setCur(prev.cur); renderAll(); renderLists(); showErr(t("lsFullShop")); return false; }
     renderAll(); renderLists(); return true;
   }
   opGen++; storeBusy++; renderAll(); renderLists();
@@ -1564,15 +1615,30 @@ async function addShop(raw) {
 }
 // shop → competitor: the shop stays in "my shops" until the competitor really exists, then it is moved
 function moveShopToComp(d, o = {}) {
+  if (!compsReady()) return;
+  if (stores.includes(d) && stores.length < 2) { showErr(t("errLast")); return; }   // before any (paid) pull
   setTab("comps"); cErr = ""; $("#cIn").value = d; $("#cDet").innerHTML = "";
   if (o.csv) { cs = { k: "csv", f: o.csv.f, rows: o.csv.rows, d, fromShop: d }; renderLists(); const g = document.getElementById("csvGo"); if (g) g.focus(); }
   else { cs = { k: "idle" }; checkComp(d, { fromShop: true }); }
 }
+// the move survives a closed tab: the pending move is remembered until the shop is really gone
+const setPendingMove = d => lsSet(PMOVE, d ? JSON.stringify({ d, t0: Date.now() }) : null);
+async function completePendingMove() {
+  if (mode !== "db" || cmode !== "db" || pulling || cBusy || storeBusy) return;
+  let pm = null; try { pm = JSON.parse(lsGet(PMOVE) || "null"); } catch (e) {}
+  if (!pm || !pm.d) return;
+  const m = remote.list.find(x => x.d === pm.d && Date.parse(x.at) >= pm.t0 - 10000);
+  if (m && stores.includes(pm.d)) { setPendingMove(null); await finishMove(pm.d); }
+  else if (!stores.includes(pm.d) || Date.now() - pm.t0 > 10 * 60000) setPendingMove(null);
+}
 async function finishMove(d) {
   const i = stores.indexOf(d), wasCur = cur === d;
+  setPendingMove(null);
   if (i < 0) return;
   if (!(await storeOp("remove", d))) return;
-  toast(fillH("tMovedToComp", { d: bdi(d) }), async () => {
+  let msg = fillH("tMovedToComp", { d: bdi(d) });
+  if (wasCur) msg += " " + fillH("tShopDelCur", { s: bdi(cur) });
+  toast(msg, async () => {
     if (!(await storeOp("restore", d, { index: i }))) return;
     if (wasCur) setCur(d);
     await removeComp(d, { quiet: true });
@@ -1580,6 +1646,7 @@ async function finishMove(d) {
   });
 }
 async function moveCompToShop(d) {
+  if (!compsReady()) return;
   if (mode === "db" && serverPin() && !getPin()) return askPin(() => moveCompToShop(d));
   const again = () => askPin(() => moveCompToShop(d));
   const wasFiltered = comp === d;
@@ -1594,6 +1661,7 @@ async function moveCompToShop(d) {
     await restore(true);
     if (wasFiltered) { comp = d; try { localStorage.setItem("karinex-comp2", d); } catch (e) {} }
     setTab("comps"); renderAll(); renderLists();
+    focusSel(`[data-cdel="${CSS.escape(d)}"]`);
   });
 }
 
@@ -1658,6 +1726,29 @@ async function migrateLocalComps(j) {   // competitors pulled/imported while sha
   o.migrated = new Date().toISOString();
   try { localStorage.setItem(LSC, JSON.stringify(o)); } catch (e) {}
 }
+// competitor changes need a working list: not while it is still loading or while only the offline copy is shown
+function compsReady() {
+  if (cmode === "db" || cmode === "local") return true;
+  showErr(t(cmode === "offline" ? "offline" : "waitLoad"));
+  return false;
+}
+const syncUsedBefore = () => {
+  if (lsGet(SYNC_OFF)) return false;   // the last answer was "no database": the browser copy is the real one
+  try { return !!lsGet(LSDB) || !!lsGet(LSDBC) || !!(JSON.parse(lsGet(LS) || "null") || {}).migrated || !!(JSON.parse(lsGet(LSC) || "null") || {}).migrated; } catch (e) { return false; }
+};
+function compsOffline() {   // show the last synced competitors read-only
+  if (cmode === "offline") return;
+  cmode = "offline";
+  try {
+    const c = JSON.parse(lsGet(LSDBC) || "null");
+    if (c) {
+      remote = { list: c.list || [], hidden: c.hidden || [], over: c.over || {}, own: c.own || {}, trash: c.trash || [] };
+      for (const [d, v] of Object.entries(c.rows || {})) if (v && Array.isArray(v.rows)) rowsCache.set(d, v);
+      if (c.srv && !srv) srv = c.srv;
+    }
+  } catch (e) {}
+  rebuild(); renderAll(); renderLists();
+}
 let compRetry = null;
 async function loadComps(first) {
   let j;
@@ -1668,20 +1759,25 @@ async function loadComps(first) {
     j = await r.json();
     if (typeof j !== "object" || !j) throw 0;
   } catch (e) {
-    if (cmode === "loading") {
-      let used = false;
-      try { used = !!localStorage.getItem(LSDB) || !!(JSON.parse(localStorage.getItem(LSC) || "null") || {}).migrated; } catch (er) {}
-      if (used && e !== 404) { clearTimeout(compRetry); compRetry = setTimeout(() => loadComps(true), 8000); return; }   // sync was on before: wait for it instead of showing stale local data
+    if (cmode === "loading" || cmode === "offline") {
+      if (cmode === "offline" || (syncUsedBefore() && e !== 404)) {   // sync was on before: show the last synced copy and wait for it, never stale local data
+        compsOffline();
+        clearTimeout(compRetry); compRetry = setTimeout(() => loadComps(true), 8000); return;
+      }
       if (first) { srv = null; cmode = "local"; loadLocalComps(); rebuild(); renderAll(); renderLists(); }
     }
     return;
   }
+  clearTimeout(compRetry);
   srv = { ahrefs: !!j.ahrefs, pin: !!j.pin, maxRows: j.maxRows || 20000, cost: j.cost || { row: 5, traffic: 10 }, hints: j.hints || {} };
   if (j.configured === false) {
-    if (first) { cmode = "local"; loadLocalComps(); rebuild(); renderAll(); }
+    lsSet(SYNC_OFF, "1"); lsSet(LSDBC, null);
+    if (first || cmode === "offline" || cmode === "loading") { cmode = "local"; remote = { list: [], hidden: [], over: {}, own: {}, trash: [] }; rowsCache.clear(); loadLocalComps(); rebuild(); renderAll(); }
+    if (mode === "offline") hideErr();
     renderSetup(); renderLists(); renderSetupSheet();
     return;
   }
+  lsSet(SYNC_OFF, null);
   if (cmode !== "db" && !pulling && !cBusy) {
     let pinStop = false;
     try { cBusy++; await migrateLocalComps(j); }
@@ -1710,6 +1806,7 @@ async function loadComps(first) {
     rebuild(); renderAll(); renderLists();
   }
   renderSetupSheet();
+  completePendingMove();
 }
 
 /* ================= competitors: actions ================= */
@@ -1722,7 +1819,7 @@ function applyComp(meta, rows) {
   remote.hidden = remote.hidden.filter(x => x !== meta.d);
   remote.trash = (remote.trash || []).filter(x => x.d !== meta.d);
 }
-const persistLocal = () => { if (cmode !== "db") saveLocalComps(); };
+const persistLocal = () => { if (cmode === "local") saveLocalComps(); };
 function statsFor(d, before, existed) {
   const mine = E.filter(x => x.l[d] !== undefined);
   const good = mine.filter(x => !x.sp);
@@ -1740,6 +1837,7 @@ function statsFor(d, before, existed) {
 }
 function errStage(e, d, retry, prev) {
   if (e && e.code === "pin") { askPin(retry); return prev || { k: "idle" }; }
+  if (e && e.code === "pinlock") return { k: "error", d, msg: t("pinlock"), retry: null };
   if (e && e.code === "nokey") return { k: "nokey", d };
   const map = { ahrefs_auth: ["errAuth"], ahrefs_rate: ["errRate"], ahrefs_units: ["errUnits"], limit: ["errLimit", { n: (e && e.max) || 15 }], storage: ["errStore"] };
   const m = e && map[e.code];
@@ -1748,6 +1846,7 @@ function errStage(e, d, retry, prev) {
 }
 
 async function checkComp(raw, o = {}) {
+  if (!compsReady()) return;
   const d = normDomain(raw);
   if (!d) { cErr = t("badComp"); renderMgr(); $("#cIn").focus(); return; }
   cErr = "";
@@ -1773,8 +1872,10 @@ function pullCount(p) { const max = (srv && srv.maxRows) || 20000; return Math.m
 function pullCost(p) { const c = (srv && srv.cost) || { row: 5, traffic: 10 }; return Math.max(50, pullCount(p) * (c.row + (p.traffic ? c.traffic : 0))); }
 
 async function pullComp(p) {
-  if (pulling) return;
+  if (pulling || !compsReady()) return;
+  if (p.fromShop && stores.includes(p.fromShop) && stores.length < 2) { showErr(t("errLast")); return; }
   const d = p.d, n = pullCount(p), t0 = Date.now();
+  if (p.fromShop && cmode === "db") setPendingMove(p.fromShop);
   const before = new Set(E.filter(x => !x.sp).map(x => x.d));
   const existed = COMPS.some(c => c.d === d);
   const prevRows = rowsCache.get(d);
@@ -1812,8 +1913,11 @@ async function pullComp(p) {
   const here = cs.k === "pulling" && cs.d === d;   // the stage still shows this pull
   if (ok) {
     if (here) cs = { k: "done", d, existed, st, more };
-    if (p.fromShop) await finishMove(d);
-  } else if (here) cs = errStage(err, d, () => pullComp(p), Object.assign({}, p, { k: "preview" }));
+    if (p.fromShop) { await finishMove(d); if (cs.k === "done" && cs.d === d) cs.st = st = statsFor(d, before, existed); }   // numbers for the shop she works on now
+  } else {
+    if (p.fromShop) setPendingMove(null);
+    if (here) cs = errStage(err, d, () => pullComp(p), Object.assign({}, p, { k: "preview" }));
+  }
   renderAll(); renderLists();
   const open = $("#cdlg").open;
   if (ok && (!open || !here) && !p.fromShop) toast(fillH("toastDone", { d: bdi(d), x: pl("newOpps", st.fresh) }), () => showComp(d), t("toastShow"));
@@ -1837,6 +1941,7 @@ function animatePull() {
 
 // returns an async restore(quiet) closure on success, null on failure
 async function removeComp(d, o = {}) {
+  if (!compsReady()) return null;
   freshLocalComps();
   compGen++;
   const wasFiltered = comp === d;
@@ -1867,7 +1972,7 @@ async function removeComp(d, o = {}) {
   };
   try {
     cBusy++;
-    if (cmode === "db") await capi({ action: "remove", domain: d }); else persistLocal();
+    if (cmode === "db") await capi({ action: "remove", domain: d, snap: isSnap }); else persistLocal();   // snap: a built-in competitor stays hidden even if it had been refreshed
   } catch (e) {
     cBusy--;
     if (meta && rc) applyComp(meta, rc.rows);
@@ -1879,11 +1984,11 @@ async function removeComp(d, o = {}) {
   }
   cBusy--;
   if (!o.quiet) toast(fillH("removed", { d: bdi(d) }), () => restore(false));
-  void isSnap;
   return restore;
 }
 
 async function restoreComp(d) {   // from "deleted" chips
+  if (!compsReady()) return;
   if (stores.includes(d)) { setTab("comps"); compGuardFor(d); return; }   // it is one of her shops now: show the move question instead
   compGen++;
   if (DATA.comps.some(c => c.n === d) && remote.hidden.includes(d) && !(remote.trash || []).some(x => x.d === d)) return unhide(d);
@@ -1907,6 +2012,7 @@ async function restoreComp(d) {   // from "deleted" chips
 }
 
 async function unhide(d) {
+  if (!compsReady()) return;
   if (stores.includes(d)) { setTab("comps"); compGuardFor(d); return; }
   freshLocalComps(); compGen++;
   remote.hidden = remote.hidden.filter(x => x !== d);
@@ -1916,6 +2022,7 @@ async function unhide(d) {
 }
 
 async function setSpam(d, v, quiet) {
+  if (!compsReady()) return;
   freshLocalComps(); compGen++;
   const before = remote.over[d];
   if (v === null) delete remote.over[d]; else remote.over[d] = v;
@@ -2026,6 +2133,7 @@ async function onFile(file) {
 }
 
 async function importCsv(raw) {
+  if (!compsReady()) return;
   const d = normDomain(raw);
   if (!d) { cs.err = t("badComp"); renderMgr(); return; }
   if (stores.includes(d) && cs.fromShop !== d) { cs = { k: "isShop", d, csv: { f: cs.f, rows: cs.rows } }; renderMgr(); return; }
@@ -2038,7 +2146,9 @@ async function importCsv(raw) {
   if (old) { const ps = new Set(old.rows.map(r => r[0])); for (const r of rows) r[6] = ps.has(r[0]) ? 0 : 1; }
   const known = COMPS.find(c => c.d === d);
   let meta = { d, dr: known ? known.dr : 0, at: new Date().toISOString(), n: rows.length, src: "csv", tr: rows.some(r => r[2] >= 0) };
+  if (p.fromShop === d && stores.length < 2) { showErr(t("errLast")); return; }
   cs = { k: "pulling", d, n: rows.length, csv: true }; renderMgr();
+  if (p.fromShop === d && cmode === "db") setPendingMove(d);
   let ok = false;
   try {
     cBusy++; compGen++;
@@ -2050,9 +2160,10 @@ async function importCsv(raw) {
     cs = { k: "done", d, existed, st: statsFor(d, before, existed) };
     ok = true;
   } catch (e) {
+    if (p.fromShop === d) setPendingMove(null);
     cs = errStage(e, d, () => { cs = p; importCsv(d); }, p);
   } finally { cBusy--; }
-  if (ok && p.fromShop === d) await finishMove(d);
+  if (ok && p.fromShop === d) { await finishMove(d); if (cs.k === "done" && cs.d === d) cs.st = statsFor(d, before, existed); }
   renderAll(); renderLists();
 }
 
@@ -2152,7 +2263,6 @@ function stageHTML() {
     const label = known ? t("refreshBtn", { n: NF.format(n) }) : s.lim ? t("pullTop", { n: NF.format(n) }) : t("pullAll", { n: NF.format(n) });
     const wait = pulling && pulling.d !== s.d;
     return `<div class="pcard">${head(s.d, tag)}
-      ${s.fromShop ? `<div class="callout todo">${fillH("fromShopNote", { d: bdi(s.d) })}</div>` : ""}
       <p class="headline">${fillH("pvHead", { d: bdi(s.d), x: pl("sites", s.rd, `<b>${NF.format(s.rd)}</b>`) })}</p>
       <details class="more-d"><summary>${esc(t("pvDetails"))}</summary><div class="pstats"><div><b>${NF.format(s.rd)}</b><span>${esc(t("rdL"))}</span></div><div><b>${NF.format(s.bl)}</b><span>${esc(t("blL"))}</span></div><div><b>${NF.format(s.dr)}</b><span>${esc(t("drL"))}</span></div></div></details>
       ${opts.length > 1 ? `<div class="opt"><span class="l" id="limL">${esc(t("howMany"))}</span><div class="seg" role="group" aria-labelledby="limL">${opts.map(o => `<button type="button" data-lim="${o}" aria-pressed="${s.lim === o}">${o ? esc(t("limTop", { n: NF.format(o) })) : esc(t("limAll")) + " · " + NF.format(Math.min(s.rd, max))}</button>`).join("")}</div></div>` : ""}
@@ -2160,7 +2270,8 @@ function stageHTML() {
       <div class="meter${bad ? " bad" : ""}">${pct !== null ? `<span class="mtxt">${esc(t("costP", { p: "\u0001" })).replace("\u0001", `<b>${NF.format(pct)}</b>`)}</span><span class="mbar"><i style="width:${pct}%"></i></span><span class="msm">${esc(t("costU", { u: NF.format(cost), l: NF.format(s.left) }))}</span>` : `<span class="mtxt">${esc(t("costOnly", { u: NF.format(cost) }))}</span>`}</div>
       ${bad ? `<p class="ferr">${esc(t("noUnits"))}</p>` : ""}
       ${wait ? `<p class="finfo"><span class="spin" aria-hidden="true"></span> ${fillH("pullWait", { d: bdi(pulling.d) })}</p>` : ""}
-      <div class="pacts"><button type="button" class="btn pri" id="pGo"${bad || wait ? " disabled" : ""}>${esc(label)}</button><button type="button" class="btn" data-cx="reset">${esc(t("cancel"))}</button></div>
+      ${s.fromShop ? `<div class="callout todo" id="pMoveNote">${fillH("fromShopNote", { d: bdi(s.d) })}</div>` : ""}
+      <div class="pacts"><button type="button" class="btn pri" id="pGo"${s.fromShop ? ' aria-describedby="pMoveNote"' : ""}${bad || wait ? " disabled" : ""}>${esc(label)}</button><button type="button" class="btn" data-cx="reset">${esc(t("cancel"))}</button></div>
     </div>`;
   }
   if (s.k === "pulling") {
@@ -2243,11 +2354,12 @@ function renderMgr() {
       return `<li class="item confirming" data-citem="${esc(c.d)}">${head}<div class="cq" role="group" aria-labelledby="cq${i}"><p class="q" id="cq${i}">${fillH("delCompQ", { d: bdi(c.d) })}</p><p class="sub" id="cp${i}">${esc(t(sub, { x: pl("opps", only) }))}</p>
         <div class="acts"><button type="button" class="btn danger" data-cyes="${esc(c.d)}" aria-describedby="cq${i} cp${i}">${esc(t("yesDel"))}</button><button type="button" class="btn" data-cno="${esc(c.d)}" aria-describedby="cq${i}">${esc(t("cancel"))}</button></div></div></li>`;
     }
+    const off = cmode === "db" || cmode === "local" ? "" : ' aria-disabled="true"';
     return `<li class="item${isBusy ? " busy" : ""}" data-citem="${esc(c.d)}">${head}
       <div class="acts">${isBusy ? '<span class="spin" aria-hidden="true"></span>' : ""}${mode === "ro" ? "" : `
-        <button type="button" class="tbtn2" data-cref="${esc(c.d)}" data-k="cref:${esc(c.d)}" aria-label="${esc(t("refreshA", { d: c.d }))}"${pulling ? " disabled" : ""}>${I.REF}${esc(t("refresh"))}</button>
-        <button type="button" class="tbtn2" data-cmove="${esc(c.d)}" data-k="cmove:${esc(c.d)}" aria-label="${esc(t("moveToShopA", { d: c.d }))}"${isBusy ? " disabled" : ""}>${esc(t("moveToShop"))}</button>
-        <button type="button" class="tbtn2 del" data-cdel="${esc(c.d)}" data-k="cdel:${esc(c.d)}" aria-label="${esc(t("delCompA", { d: c.d }))}"${isBusy ? " disabled" : ""}>${I.DEL}${esc(t("del"))}</button>`}</div></li>`;
+        <button type="button" class="tbtn2" data-cref="${esc(c.d)}" data-k="cref:${esc(c.d)}" aria-label="${esc(t("refreshA", { d: c.d }))}"${pulling ? " disabled" : off}>${I.REF}${esc(t("refresh"))}</button>
+        <button type="button" class="tbtn2" data-cmove="${esc(c.d)}" data-k="cmove:${esc(c.d)}" aria-label="${esc(t("moveToShopA", { d: c.d }))}"${isBusy ? " disabled" : off}>${esc(t("moveToShop"))}</button>
+        <button type="button" class="tbtn2 del" data-cdel="${esc(c.d)}" data-k="cdel:${esc(c.d)}" aria-label="${esc(t("delCompA", { d: c.d }))}"${isBusy ? " disabled" : off}>${I.DEL}${esc(t("del"))}</button>`}</div></li>`;
   }).join("");
   const gone = DATA.comps.map(c => c.n).filter(d => remote.hidden.includes(d) && !remote.list.some(x => x.d === d))
     .concat((remote.trash || []).map(x => x.d)).filter((d, i, a) => a.indexOf(d) === i && !COMPS.some(c => c.d === d) && !stores.includes(d));
@@ -2286,10 +2398,12 @@ function applyRefine() { clearJust(); renderAll(); renderList(false); renderFilt
 function openDetails(d) {
   detailsD = d;
   renderDetails();
+  $("#rowSheet").dataset.reti = lastRows.findIndex(r => r.d === d);
   openSheet("rowSheet", "row:" + d);
 }
 function renderDetails() {
   if (!detailsD) return;
+  const fk = activeKey();
   const x = EM.get(detailsD);
   if (!x) { if ($("#rowSheet").open) $("#rowSheet").close(); return; }
   const sv = strengthOf(x.dr), url = urlOf(x), m = marksOf(x.d), have = haveFor(x);
@@ -2303,12 +2417,13 @@ function renderDetails() {
     ${x.df === -1 ? "" : `<section class="dsec"><h3>${esc(t("rdLinkT"))}</h3><p>${esc(t(x.df ? "rdDf" : "rdNf"))}</p></section>`}
     ${comps ? `<section class="dsec"><h3>${esc(t("rdComps"))}</h3><ul>${comps}</ul></section>` : ""}
     <section class="dsec"><h3>${esc(t("rdMarks"))}</h3>${marks.length ? `<div class="badges">${marks.map(s => `<span class="sbadge" style="--c:${color(s)}">${esc(t("doneOn", { s: shortName(s), date: fmtDate(m[s]) }))}</span>`).join("")}</div>` : `<p class="muted">${esc(t("rdNoMarks"))}</p>`}</section>
-    ${mode === "ro" ? "" : `<div><button type="button" class="linkbtn dangerlink" data-rspam="${esc(x.d)}" data-k="rspam">${esc(x.sp ? t("unspam") : t("rdSpam"))}</button></div>`}`;
+    ${mode === "ro" ? "" : `<div><button type="button" class="linkbtn dangerlink" data-rspam="${esc(x.d)}" data-k="rspam"${cmode === "db" || cmode === "local" ? "" : ' aria-disabled="true"'}>${esc(x.sp ? t("unspam") : t("rdSpam"))}</button></div>`}`;
   const on = isDone(x.d), canTick = !have && !x.sp && mode !== "ro";
   $("#rFoot").innerHTML = `<button type="button" class="btn spacer" data-copy="${esc(url)}" data-k="rcopy">${I.COPY}${esc(t("rdCopy"))}</button>
     <a class="btn${canTick ? "" : " pri"} ext" href="${esc(url)}" target="_blank" rel="noopener" data-k="ropen">${esc(t("rdOpen"))} ${I.OPEN}</a>
     ${canTick ? `<button type="button" class="btn wide${on ? "" : " pri"}" data-dtick="${esc(x.d)}" data-k="rtick"${pending.has(x.d) || mode === "loading" || mode === "offline" ? ' aria-disabled="true"' : ""}>${on ? esc(t("rdUnmark")) : fillH("rdMark", { s: bdi(cur) })}</button>` : ""}`;
   if ($("#toast").classList.contains("show")) reparentToast();
+  restoreKey(fk);
 }
 async function copyText(s) {
   try { await navigator.clipboard.writeText(s); return true; }
@@ -2323,7 +2438,7 @@ async function copyText(s) {
 /* ================= setup checklist ================= */
 const setupItems = () => [
   { id: "ahrefs", ok: !!(srv && srv.ahrefs) },
-  { id: "sync", ok: mode === "db" },
+  { id: "sync", ok: mode === "db" || mode === "offline", down: mode === "offline" },
   { id: "pin", ok: serverPin() },
 ];
 function setupState() {
@@ -2356,9 +2471,9 @@ function renderSetupSheet() {
   const st = setupState(), h = (srv && srv.hints) || {};
   const ext = (href, k) => `<a class="btn ext" href="${href}" target="_blank" rel="noopener">${esc(t(k))} ${I.OPEN}</a>`;
   const stIcon = s => s === "ok" ? I.DONE : s === "todo" ? "!" : "○";
-  const res = id => `<span class="res${suRes[id] && !suRes[id].busy ? (suRes[id].ok ? " ok" : " err") : ""}" role="status" id="sures-${id}">${suRes[id] ? (suRes[id].busy ? `<span class="spin" aria-hidden="true"></span> ${esc(t("checkingNow"))}` : suRes[id].html) : ""}</span>`;
+  const res = id => `<span class="res${suRes[id] && !suRes[id].busy ? (suRes[id].ok ? " ok" : " err") : ""}" id="sures-${id}">${suRes[id] ? (suRes[id].busy ? `<span class="spin" aria-hidden="true"></span> ${esc(t("checkingNow"))}` : suRes[id].html) : ""}</span>`;
   const a = st.it[0], s = st.it[1], p = st.it[2];
-  const aS = a.ok ? "ok" : "todo", sS = s.ok ? "ok" : "todo", pS = p.ok ? "ok" : a.ok ? "todo" : "opt";
+  const aS = a.ok ? "ok" : "todo", sS = s.down ? "opt" : s.ok ? "ok" : "todo", pS = p.ok ? "ok" : a.ok ? "todo" : "opt";
   const typo = h.ahrefs && h.ahrefs.length ? h.ahrefs[0] : "";
   const genericSteps = `<ol>
         <li>${esc(t("suA1"))}<br>${ext("https://app.ahrefs.com/account/api-keys", "openAhrefsKeys")}</li>
@@ -2369,7 +2484,7 @@ function renderSetupSheet() {
         <li>${fillH("suR2", { bad: `<del>${esc(typo)}</del>`, good: envChip("AHREFS_API_KEY") })}</li>
         <li>${esc(t("suA3"))}</li></ol>` : "";
   const kvPartial = h.kvPartial || (srvMarks && srvMarks.kvPartial);
-  $("#suBody").innerHTML = `<p class="setup-top">${esc(t("setupTop"))}</p>
+  $("#suBody").innerHTML = `<p class="setup-top">${esc(t(a.ok && s.ok && !p.ok ? "setupTopRec" : "setupTop"))}</p>
     <section class="setup-row" data-s="${aS}"><span class="st" aria-hidden="true">${stIcon(aS)}</span><div>
       <h3>${esc(t("suAT"))}</h3><p class="eff">${a.ok ? esc(unitsLeft != null ? t("suAOk", { u: NF.format(unitsLeft) }) : t("suAOk0")) : esc(t("suANo"))}</p>
       ${a.ok ? "" : typoCallout()}
@@ -2378,12 +2493,12 @@ function renderSetupSheet() {
         : `<details data-sd="ahrefs"${isOpen("ahrefs", !!h.ahrefsEmpty) ? " open" : ""}><summary>${esc(t("how"))}</summary>${genericSteps}</details>`}
       <div class="ract"><button type="button" class="btn" data-sutest="ahrefs" data-k="sutest:ahrefs">${esc(t("suTest"))}</button>${res("ahrefs")}</div></div></section>
     <section class="setup-row" data-s="${sS}"><span class="st" aria-hidden="true">${stIcon(sS)}</span><div>
-      <h3>${esc(t("suST"))}</h3><p class="eff">${esc(s.ok ? t("suSOk") : t("suSNo"))}</p>
+      <h3>${esc(t("suST"))}</h3><p class="eff">${esc(s.down ? t("suSDown") : s.ok ? t("suSOk") : t("suSNo"))}</p>
       ${!s.ok && kvPartial ? `<div class="callout todo">${esc(t("suSPartial"))}</div>` : ""}
       ${s.ok ? "" : `<details data-sd="sync"${isOpen("sync", false) ? " open" : ""}><summary>${esc(t("how"))}</summary><ol><li>${esc(t("suS1"))}<br>${ext("https://vercel.com/dashboard", "openVercel")}</li><li>${esc(t("suS2"))}</li><li>${esc(t("suS3"))}</li></ol></details>`}
       <div class="ract"><button type="button" class="btn" data-sutest="sync" data-k="sutest:sync">${esc(t("recheck"))}</button>${res("sync")}</div></div></section>
     <section class="setup-row" data-s="${pS}"><span class="st" aria-hidden="true">${stIcon(pS)}</span><div>
-      <h3>${esc(t("suPT"))}</h3><p class="eff">${esc(p.ok ? t("suPOk") : a.ok ? t("suPNoKey") : t("suPNo"))}</p>
+      <h3>${esc(t(a.ok && !p.ok ? "suPTRec" : "suPT"))}</h3><p class="eff">${esc(p.ok ? t("suPOk") : a.ok ? t("suPNoKey") : t("suPNo"))}</p>
       ${!p.ok && h.pin && h.pin.length ? `<div class="callout todo">${fillH("suTypo", { bad: `<del>${esc(h.pin[0])}</del>`, good: envChip("TRACKER_PIN") })}</div>` : ""}
       ${!p.ok && h.pinEmpty ? `<div class="callout todo">${fillH("suPinEmpty", { good: envChip("TRACKER_PIN") })}</div>` : ""}
       ${p.ok ? "" : `<details data-sd="pin"${isOpen("pin", false) ? " open" : ""}><summary>${esc(t("how"))}</summary><ol><li>${fillH("suP1", { k: envChip("TRACKER_PIN") })}<br>${ext("https://vercel.com/dashboard", "openVercel")}</li></ol></details>`}
@@ -2423,12 +2538,16 @@ async function runSetupTest(id) {
   }
   renderAll();
   if (JSON.stringify(setupState()) !== before) renderSetupSheet(); else setSuRes(id, suRes[id]);
+  const r = suRes[id], live = $("#suLive");   // one live region that stays in place, so the result is read out even after a re-render
+  if (r && !r.busy) { const tmp = document.createElement("div"); tmp.innerHTML = r.html; live.textContent = ""; setTimeout(() => { live.textContent = tmp.textContent; }, 120); }
 }
 
 /* ================= PIN sheet ================= */
+let pinRet = null;
 function askPin(retry) {
   if (retry) pinRetries.push(retry);
   if ($("#pinSheet").open) return;
+  pinRet = lastFocusKey;
   renderPin(!!getPin());
   $("#pinIn").value = "";
   openSheet("pinSheet");
@@ -2486,14 +2605,14 @@ document.addEventListener("click", e => {
     else { view = a; saveView(); clearJust(); renderAll(); renderList(false); announce(); }
     return;
   }
-  const nd = tg.closest("[data-nextdone]"); if (nd) { toggle(nd.dataset.nextdone); return; }
+  const nd = tg.closest("[data-nextdone]"); if (nd) { if (nd.getAttribute("aria-disabled") !== "true") { toggle(nd.dataset.nextdone); focusSel('#next [data-k="next:open"]'); } return; }   // focus the new site's "open", never its "done" (a second Enter would tick a site she never opened)
   const dt = tg.closest("[data-dtick]"); if (dt) { if (dt.getAttribute("aria-disabled") !== "true") toggle(dt.dataset.dtick).then(() => { renderDetails(); focusSel('[data-k="rtick"]'); }); return; }
   const rr = tg.closest("[data-rowsretry]");
   if (rr) { const m = remote.list.find(x => x.d === rr.dataset.rowsretry); rowsErr.delete(rr.dataset.rowsretry); renderList(true); if (m) fetchRows(m).then(() => { rebuild(); renderAll(); renderLists(); }); return; }
   const ns = tg.closest("[data-nextskip]"); if (ns) { skipped.add(ns.dataset.nextskip); renderNext(); return; }
 
   /* toolbar */
-  const vb = tg.closest("[data-view]"); if (vb) { view = vb.dataset.view; saveView(); clearJust(); renderToolbar(); renderList(false); renderNext(); announce(); return; }
+  const vb = tg.closest("[data-view]"); if (vb) { view = vb.dataset.view; saveView(); clearJust(); renderToolbar(); renderList(false); renderNext(); announce(); focusSel(`[data-view="${view}"]`); return; }
   if (tg.closest("#filterBtn")) { openSheet("filters", "filters"); renderFilters(); return; }
   if (tg.closest("#searchBtn")) { $("#toolbar").classList.add("searching"); $("#q").focus(); return; }
   if (tg.closest("#searchX")) { closeSearch(); return; }
@@ -2512,7 +2631,7 @@ document.addEventListener("click", e => {
 
   /* shops & competitors sheet */
   const tb = tg.closest("[data-tab]"); if (tb) { setTab(tb.dataset.tab); renderLists(); return; }
-  const su = tg.closest("[data-suse]"); if (su) { setCur(su.dataset.suse); clearJust(); renderAll(); renderLists(); renderHelp(); return; }
+  const su = tg.closest("[data-suse]"); if (su) { const d = su.dataset.suse; setCur(d); clearJust(); renderAll(); renderLists(); renderHelp(); focusSel(`[data-smove="${CSS.escape(d)}"]`); return; }
   const sm = tg.closest("[data-smove]"); if (sm) { if (sm.getAttribute("aria-disabled") === "true") { $("#lastHint").hidden = false; return; } moveShopToComp(sm.dataset.smove); return; }
   const sd = tg.closest("[data-sdel]");
   if (sd) {
@@ -2542,9 +2661,9 @@ document.addEventListener("click", e => {
   const gms = tg.closest("[data-gmoves]"); if (gms) { moveShopToComp(gms.dataset.gmoves); return; }
   const gc = tg.closest("[data-gclear]");
   if (gc) { const s = gc.dataset.gclear === "s"; const i = s ? $("#sIn") : $("#cIn"); i.value = ""; (s ? $("#sDet") : $("#cDet")).innerHTML = ""; if (s) shopGuardFor(""); i.focus(); return; }
-  const cref = tg.closest("[data-cref]"); if (cref) { cs = { k: "idle" }; $("#cdlg").querySelector(".sheet-b").scrollTop = 0; checkComp(cref.dataset.cref); return; }
-  const cmv = tg.closest("[data-cmove]"); if (cmv) { moveCompToShop(cmv.dataset.cmove); return; }
-  const cdl = tg.closest("[data-cdel]"); if (cdl) { compConfirm = cdl.dataset.cdel; shopConfirm = ""; renderMgr(); focusSel(`[data-cno="${CSS.escape(compConfirm)}"]`); return; }
+  const cref = tg.closest("[data-cref]"); if (cref) { if (!compsReady()) return; cs = { k: "idle" }; $("#cdlg").querySelector(".sheet-b").scrollTop = 0; checkComp(cref.dataset.cref); return; }
+  const cmv = tg.closest("[data-cmove]"); if (cmv) { if (cmv.getAttribute("aria-disabled") === "true") { compsReady(); return; } moveCompToShop(cmv.dataset.cmove); return; }
+  const cdl = tg.closest("[data-cdel]"); if (cdl) { if (cdl.getAttribute("aria-disabled") === "true") { compsReady(); return; } compConfirm = cdl.dataset.cdel; shopConfirm = ""; renderMgr(); focusSel(`[data-cno="${CSS.escape(compConfirm)}"]`); return; }
   const cy = tg.closest("[data-cyes]");
   if (cy) {
     const d = cy.dataset.cyes, i = COMPS.findIndex(c => c.d === d);
@@ -2553,7 +2672,7 @@ document.addEventListener("click", e => {
     return;
   }
   const cn = tg.closest("[data-cno]"); if (cn) { const d = cn.dataset.cno; compConfirm = ""; renderMgr(); focusSel(`[data-cdel="${CSS.escape(d)}"]`); return; }
-  const crs = tg.closest("[data-crestore]"); if (crs) { $("#cDet").innerHTML = ""; $("#cIn").value = ""; restoreComp(crs.dataset.crestore); return; }
+  const crs = tg.closest("[data-crestore]"); if (crs) { const d = crs.dataset.crestore; $("#cDet").innerHTML = ""; $("#cIn").value = ""; Promise.resolve(restoreComp(d)).then(() => { if (COMPS.some(c => c.d === d)) focusSel(`[data-cdel="${CSS.escape(d)}"]`); else refocus(null); }); return; }
   const sh = tg.closest("[data-show]"); if (sh) { showComp(sh.dataset.show); return; }
   const lim = tg.closest("[data-lim]"); if (lim && cs.k === "preview") { cs.lim = parseInt(lim.dataset.lim, 10) || 0; renderMgr(); focusSel(`#cStage [data-lim="${cs.lim}"]`); return; }
   if (tg.closest("#pGo") && cs.k === "preview") { pullComp(Object.assign({}, cs)); return; }
@@ -2569,13 +2688,19 @@ document.addEventListener("click", e => {
   }
 
   /* filter sheet */
-  const sp = tg.closest("[data-special]"); if (sp) { special = sp.dataset.special; closeSheet("filters"); clearJust(); renderAll(); renderList(false); announce(); return; }
+  const sp = tg.closest("[data-special]"); if (sp) { special = sp.dataset.special; $("#filters").dataset.ret = "back"; closeSheet("filters"); clearJust(); renderAll(); renderList(false); announce(); return; }
   if (tg.closest("#fReset")) { strength = "all"; flags = { nw: false, multi: false }; sort = "dr"; saveView(); applyRefine(); return; }
   if (tg.closest("#fApply")) { closeSheet("filters"); return; }
 
   /* details sheet */
   const rs = tg.closest("[data-rspam]");
-  if (rs) { const d = rs.dataset.rspam, x = EM.get(d); closeSheet("rowSheet"); setSpam(d, x && x.sp ? 0 : 1); return; }
+  if (rs) {
+    const d = rs.dataset.rspam, x = EM.get(d);
+    if (!compsReady()) return;
+    const i = lastRows.findIndex(r => r.d === d), nb = lastRows[i + 1] || lastRows[i - 1];
+    if (x && !x.sp && i >= 0) $("#rowSheet").dataset.ret = nb ? "row:" + nb.d : "view:" + view;   // the row disappears: go to its neighbour
+    closeSheet("rowSheet"); setSpam(d, x && x.sp ? 0 : 1); return;
+  }
   const cp = tg.closest("[data-copy]"); if (cp) { copyText(cp.dataset.copy).then(ok => { if (ok) toast(esc(t("copied")), null); }); return; }
 
   /* setup sheet */
@@ -2620,9 +2745,11 @@ document.addEventListener("submit", e => {
     try { localStorage.setItem(PIN_KEY, normPin($("#pinIn").value)); } catch (er) {}
     const rs = pinRetries; pinRetries = [];
     closeSheet("pinSheet");
+    const k = pinRet; pinRet = null;
     (async () => {
       let res;
       for (const r of rs) res = await r();
+      if (!$("#pinSheet").open) refocus(k);
       if (res === true && !$("#pinSheet").open && !$("#toast").classList.contains("show")) toast(esc(t("tPinOk")), null);
     })();
   }
@@ -2655,10 +2782,16 @@ document.addEventListener("close", e => {   // capture: 'close' does not bubble
   if (dlg.id === "pinSheet" && !dlg.open) pinRetries = [];   // closed without a PIN (it may already be open again for a retry)
   const k = dlg.dataset.ret;
   delete dlg.dataset.ret;
-  if (k) requestAnimationFrame(() => { const el = document.querySelector(`[data-k="${CSS.escape(k)}"]`); if (el && !topDialog()) el.focus(); });
+  const top = topDialog(), reti = +(dlg.dataset.reti || -1);
+  delete dlg.dataset.reti;
+  if (k) requestAnimationFrame(() => {
+    const el = document.querySelector(`[data-k="${CSS.escape(k)}"]`);
+    if (el && !el.closest("[hidden]") && (!top || top.contains(el))) { el.focus(); return; }
+    if (reti >= 0 && lastRows.length && !top) restoreKey("row:" + lastRows[Math.min(reti, lastRows.length - 1)].d);   // its row left the view
+  });
 }, true);
 
-$("#undoBtn").addEventListener("click", () => { const f = undoFn; hideToast(); if (f) f(); });
+$("#undoBtn").addEventListener("click", async () => { const f = undoFn, k = lastFocusKey; hideToast(); try { if (f) await f(); } finally { refocus(k); } });
 $("#toast").addEventListener("mouseenter", pauseToast);
 $("#toast").addEventListener("mouseleave", resumeToast);
 $("#toast").addEventListener("focusin", pauseToast);
@@ -2710,7 +2843,7 @@ async function migrateLocal(j) {           // one-time: ticks/shops made while s
   try { localStorage.setItem(LS, JSON.stringify(o)); } catch (e) {}
   return n;
 }
-const dbUsedBefore = () => { try { return !!localStorage.getItem(LSDB) || !!(JSON.parse(localStorage.getItem(LS) || "null") || {}).migrated; } catch (e) { return false; } };
+const dbUsedBefore = syncUsedBefore;
 function goOffline() {   // sync was on before but the server does not answer: show the last synced state read-only and retry
   if (mode !== "offline") {
     mode = "offline";
@@ -2736,7 +2869,13 @@ async function load(first) {
     else if (first) toLocal();
     return;
   }
-  if (j.configured === false) { srvMarks = j; if (first || mode === "loading") toLocal(); return; }
+  if (j.configured === false) {   // no database (any more): the browser copy is the real data from now on
+    srvMarks = j; lsSet(SYNC_OFF, "1"); lsSet(LSDB, null);
+    if (mode === "offline") { clearTimeout(retryTimer); retryMs = 5000; hideErr(); mode = "loading"; }
+    if (first || mode === "loading") toLocal();
+    return;
+  }
+  lsSet(SYNC_OFF, null);
   srvMarks = j;
   if (mode !== "db") {
     let moved = 0;
@@ -2757,8 +2896,9 @@ async function load(first) {
   if (mode === "offline") { hideErr(); retryMs = 5000; }
   applyServer(j);
   mode = "db";
-  try { localStorage.setItem(LSDB, JSON.stringify({ stores, removed: removedStores, done: Object.fromEntries(done), at: new Date().toISOString() })); } catch (e) {}
   renderAll(); renderLists(); renderHelp();
+  saveCaches();
+  completePendingMove();
 }
 function poll() {
   if (document.hidden) return;

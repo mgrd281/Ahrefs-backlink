@@ -113,11 +113,12 @@ function lev(a, b) {
 function envHints() {
   const keys = Object.keys(process.env).filter(n => n.length < 40 && !KNOWN.includes(n));
   const nearest = n => KNOWN.map(k => [k, lev(n.toUpperCase(), k)]).sort((a, b) => a[1] - b[1])[0];
-  const near = (want, extra) => keys.filter(n => { const [k, dist] = nearest(n); return k === want && (dist <= 3 || extra.test(n)); }).slice(0, 3);
+  // extra: nur zusammen mit „am nächsten am gesuchten Namen“; strong: eindeutig genug auch ohne (z. B. API_KEY_AHREFS)
+  const near = (want, extra, strong) => keys.filter(n => { const [k, dist] = nearest(n); return strong.test(n) || (k === want && (dist <= 3 || extra.test(n))); }).slice(0, 3);
   return {
-    ahrefs: AHREFS_KEY ? [] : near("AHREFS_API_KEY", /^(?=.*A?HREF)(?=.*(KEY|TOKEN))/i),
+    ahrefs: AHREFS_KEY ? [] : near("AHREFS_API_KEY", /HREF/i, /HREF.*(KEY|TOKEN)|(KEY|TOKEN).*HREF/i),
     ahrefsEmpty: !AHREFS_KEY && Object.prototype.hasOwnProperty.call(process.env, "AHREFS_API_KEY"),
-    pin: PIN ? [] : near("TRACKER_PIN", /^(?=.*TRACK)(?=.*(PIN|PASS|PWD))/i),
+    pin: PIN ? [] : near("TRACKER_PIN", /^TRACKER(_?P|$)/i, /^TRACKER_?(PIN|PASS|PWD)/i),
     pinEmpty: pinIsEmptyVar(),
     kvPartial: !!KV.partial,
   };
@@ -236,6 +237,7 @@ async function putCompetitor(meta, rows) {
   const ch = await saveRows(meta.d, rows, gen);
   const full = Object.assign({}, meta, { ch, gen });
   const stale = [];
+  let switched = false;   // ab hier zeigt die Liste auf die neuen Zeilen: die dürfen dann nicht mehr gelöscht werden
   try {
     await withLock(redis, "comps", async () => {
       const list = await getJSON(K_LIST, []);
@@ -243,13 +245,19 @@ async function putCompetitor(meta, rows) {
       if (!old && list.length >= MAX_COMPS) { const e = new Error("limit"); e.code = "limit"; throw e; }
       const trash = await getJSON(K_TRASH, []);
       const binned = trash.find(x => x.d === meta.d);
-      await setJSON(K_LIST, old ? list.map(x => (x.d === meta.d ? full : x)) : list.concat(full));
-      if (binned) { await setJSON(K_TRASH, trash.filter(x => x.d !== meta.d)); stale.push(binned); }
-      if (old) stale.push(old);
       const hidden = await getJSON(K_HIDDEN, []);
+      if (binned) stale.push(binned);
+      if (old) stale.push(old);
+      await setJSON(K_LIST, old ? list.map(x => (x.d === meta.d ? full : x)) : list.concat(full));
+      switched = true;
+      if (binned) await setJSON(K_TRASH, trash.filter(x => x.d !== meta.d));
       if (hidden.includes(meta.d)) await setJSON(K_HIDDEN, hidden.filter(x => x !== meta.d));
     });
-  } catch (e) { await dropRows(full).catch(() => {}); throw e; }
+  } catch (e) {
+    if (!switched) { await dropRows(full).catch(() => {}); throw e; }
+    // die Liste zeigt schon auf die neuen Zeilen: nichts löschen (alte Daten bleiben höchstens als Reste liegen)
+    return full;
+  }
   for (const m of stale) if (!sameRows(m, full)) await dropRows(m).catch(() => {});
   return full;
 }
@@ -389,7 +397,9 @@ module.exports = async (req, res) => {
           await setJSON(K_LIST, rest);
           const trash = await getJSON(K_TRASH, []);
           await saveTrash([Object.assign({}, old, { rm: new Date().toISOString() })].concat(trash.filter(x => x.d !== d)), rest);
-        } else {   // vorgegebener Wettbewerber aus dem Stand: nur ausblenden
+        }
+        // vorgegebener Wettbewerber aus dem Stand (auch wenn er aktualisiert war: snap): ausblenden, sonst käme der alte Stand zurück
+        if (!old || body.snap === true) {
           const hidden = await getJSON(K_HIDDEN, []);
           if (!hidden.includes(d)) await setJSON(K_HIDDEN, hidden.concat(d).slice(-200));
         }
