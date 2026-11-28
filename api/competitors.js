@@ -6,20 +6,23 @@
 //   TRACKER_PIN        – optional; wenn gesetzt, braucht jede Änderung (und jeder Ahrefs-Abruf) diese PIN.
 //   AHREFS_MAX_ROWS    – optional; Obergrenze verweisender Domains pro Abruf (Standard 20000).
 //
-// GET  /api/competitors            → Liste, Spam-Korrekturen, eigene Links, Fähigkeiten (ahrefs/pin)
+// GET  /api/competitors            → Liste, Spam-Korrekturen, eigene Links, Fähigkeiten (ahrefs/pin/hints)
+// GET  /api/competitors?test=ahrefs → prüft den Ahrefs-Schlüssel (keine PIN nötig, keine Units) → {ok, left} oder {ok:false, error}
 // GET  /api/competitors?d=x.de     → alle gespeicherten Zeilen eines Wettbewerbers
 // POST {action:"preview", domain}  → DR, Anzahl verweisender Domains, geschätzte Kosten, übrige API-Units
 // POST {action:"pull", domain, traffic, limit, stores, exclude}  → zieht alle Backlinks (1 pro Domain) und speichert sie
 //      stores: eigene Shops, deren vorhandene Links (neu) abgefragt werden sollen; exclude: Domains, die keine Chance sind
 // POST {action:"import", meta, rows} → speichert Zeilen aus einem CSV-Import (oder stellt einen gelöschten Wettbewerber wieder her)
-// POST {action:"remove", domain} / {action:"unhide", domain} / {action:"spam", domain, value}
+// POST {action:"remove", domain}   → in den Papierkorb (max. 5 Einträge, 30 Tage; Daten bleiben bis dahin erhalten)
+// POST {action:"restore", domain}  → aus dem Papierkorb zurückholen; {action:"purge", domain} → endgültig löschen
+// POST {action:"unhide", domain} / {action:"spam", domain, value}
 //
 // Zeilenformat (kompakt): [domain, dr, traffic(-1 = unbekannt), dofollow(1/0/-1), ahrefsSpam(1/0), url, neu(1/0)]
 
 const KV_URL = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
 const KV_TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
 const PIN = process.env.TRACKER_PIN || "";
-const AHREFS_KEY = process.env.AHREFS_API_KEY || "";
+const AHREFS_KEY = (process.env.AHREFS_API_KEY || "").trim();   // verträgt ein mitkopiertes Leerzeichen/Zeilenende
 const MAX_ROWS = Math.min(Math.max(parseInt(process.env.AHREFS_MAX_ROWS, 10) || 20000, 100), 25000);
 const MAX_COMPS = 15;
 const MAX_STORES = 10;
@@ -29,6 +32,8 @@ const COST_ROW = 5, COST_TRAFFIC = 10;      // API-Units pro Zeile laut Ahrefs (
 
 const K_LIST = "tracker:comps";
 const K_HIDDEN = "tracker:comps:hidden";
+const K_TRASH = "tracker:comps:trash";      // gelöschte Wettbewerber (Daten bleiben), zurückholbar ohne neuen Abruf
+const TRASH_MAX = 5, TRASH_DAYS = 30;
 const K_OVER = "tracker:spam";
 const K_OWN = "tracker:own";
 const K_DATA = d => `tracker:bl:${d}`;
@@ -90,15 +95,32 @@ async function ahrefs(path, params) {
 
 const today = () => new Date().toISOString().slice(0, 10);
 
-async function unitsLeft() {
-  try {
-    const j = await ahrefs("subscription-info/limits-and-usage", {});
-    const u = j.limits_and_usage || {};
-    const left = [];
-    if (typeof u.units_limit_api_key === "number") left.push(u.units_limit_api_key - (u.units_usage_api_key || 0));
-    if (typeof u.units_limit_workspace === "number") left.push(u.units_limit_workspace - (u.units_usage_workspace || 0));
-    return left.length ? Math.max(0, Math.min(...left)) : null;
-  } catch (e) { return null; }
+async function limitsLeft() {   // wirft bei Fehlern (für den Schlüssel-Test)
+  const j = await ahrefs("subscription-info/limits-and-usage", {});
+  const u = j.limits_and_usage || {};
+  const left = [];
+  if (typeof u.units_limit_api_key === "number") left.push(u.units_limit_api_key - (u.units_usage_api_key || 0));
+  if (typeof u.units_limit_workspace === "number") left.push(u.units_limit_workspace - (u.units_usage_workspace || 0));
+  return left.length ? Math.max(0, Math.min(...left)) : null;
+}
+const unitsLeft = () => limitsLeft().catch(() => null);
+
+/* Hinweise auf vertippte Variablennamen in Vercel – nur NAMEN, nie Werte, und nur wenn die richtige Variable fehlt */
+function lev(a, b) {
+  const m = a.length, n = b.length, d = Array.from({ length: m + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= n; j++) d[0][j] = j;
+  for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[m][n];
+}
+function envHints() {
+  const keys = Object.keys(process.env);
+  const near = (want, re, k, skip = []) => keys.filter(n => n !== want && !skip.includes(n) && n.length < 40 && (re.test(n) || lev(n.toUpperCase(), want) <= k)).slice(0, 3);
+  return {
+    ahrefs: AHREFS_KEY ? [] : near("AHREFS_API_KEY", /AHREF|AHRF|HREFS/i, 2, ["AHREFS_MAX_ROWS"]),
+    ahrefsEmpty: !AHREFS_KEY && Object.prototype.hasOwnProperty.call(process.env, "AHREFS_API_KEY"),
+    pin: PIN ? [] : near("TRACKER_PIN", /TRACKER/i, 2),
+    kvPartial: !!KV_URL !== !!KV_TOKEN,
+  };
 }
 
 async function domainRating(d) {
@@ -196,12 +218,26 @@ function cleanMeta(m, d, n) {
 
 /* ---------- Speicher-Helfer ---------- */
 
+// Papierkorb kürzen: höchstens TRASH_MAX Einträge, höchstens TRASH_DAYS alt; Daten herausgefallener Einträge löschen
+async function saveTrash(trash, keepRowsOf) {
+  const cut = Date.now() - TRASH_DAYS * 864e5;
+  const kept = [], gone = [];
+  for (const x of trash) (kept.length < TRASH_MAX && Date.parse(x.rm || 0) >= cut ? kept : gone).push(x);
+  for (const x of gone) if (!keepRowsOf.includes(x.d)) await dropRows(x.d, x.ch);
+  await setJSON(K_TRASH, kept);
+  return kept;
+}
+
 async function putCompetitor(meta, rows) {
   const list = await getJSON(K_LIST, []);
   const old = list.find(x => x.d === meta.d);
   if (!old && list.length >= MAX_COMPS) { const e = new Error("limit"); e.code = "limit"; throw e; }
+  const trash = await getJSON(K_TRASH, []);
+  const binned = trash.find(x => x.d === meta.d);   // teilt sich die Zeilen-Schlüssel mit dem Papierkorb
   const ch = await saveRows(meta.d, rows);
-  if (old && old.ch > ch) await redis(["DEL", ...Array.from({ length: old.ch - ch }, (_, i) => `${K_DATA(meta.d)}:${ch + i}`)]);
+  const prevCh = Math.max(old ? old.ch || 0 : 0, binned ? binned.ch || 0 : 0);
+  if (prevCh > ch) await redis(["DEL", ...Array.from({ length: prevCh - ch }, (_, i) => `${K_DATA(meta.d)}:${ch + i}`)]);
+  if (binned) await setJSON(K_TRASH, trash.filter(x => x.d !== meta.d));
   const full = Object.assign({}, meta, { ch });
   const next = old ? list.map(x => (x.d === meta.d ? full : x)) : list.concat(full);
   await setJSON(K_LIST, next);
@@ -231,11 +267,19 @@ function sendErr(res, e) {
 
 module.exports = async (req, res) => {
   res.setHeader("Cache-Control", "no-store");
-  const caps = { ahrefs: !!AHREFS_KEY, pin: !!PIN, maxRows: MAX_ROWS, cost: { row: COST_ROW, traffic: COST_TRAFFIC } };
+  const caps = { ahrefs: !!AHREFS_KEY, pin: !!PIN, maxRows: MAX_ROWS, cost: { row: COST_ROW, traffic: COST_TRAFFIC }, hints: envHints() };
 
   try {
     if (req.method === "GET") {
       const q = req.query || {};
+      if (q.test === "ahrefs") {   // Schlüssel-Test: ohne PIN, kostet keine Units, verrät nur die übrigen Units
+        if (!AHREFS_KEY) return res.status(200).json({ ok: false, error: "nokey", hints: caps.hints });
+        try { return res.status(200).json({ ok: true, left: await limitsLeft() }); }
+        catch (e) {
+          const s = e instanceof AhrefsError ? e.status : 0;
+          return res.status(200).json({ ok: false, status: s, error: s === 401 || s === 403 ? "ahrefs_auth" : s === 402 ? "ahrefs_units" : s === 429 ? "ahrefs_rate" : s === 0 ? "ahrefs_down" : "ahrefs" });
+        }
+      }
       if (q.d) {
         if (!hasKV()) return res.status(404).json({ error: "nodb" });
         const d = normDomain(q.d);
@@ -247,10 +291,10 @@ module.exports = async (req, res) => {
         return res.status(200).json({ d, at: meta.at, rows });
       }
       if (!hasKV()) return res.status(200).json(Object.assign({ configured: false }, caps));
-      const [list, hidden, overFlat, own] = await Promise.all([getJSON(K_LIST, []), getJSON(K_HIDDEN, []), redis(["HGETALL", K_OVER]), readOwn()]);
+      const [list, hidden, overFlat, own, trash] = await Promise.all([getJSON(K_LIST, []), getJSON(K_HIDDEN, []), redis(["HGETALL", K_OVER]), readOwn(), getJSON(K_TRASH, [])]);
       const over = {};
       for (let i = 0; i < (overFlat || []).length; i += 2) over[overFlat[i]] = overFlat[i + 1] === "1" ? 1 : 0;
-      return res.status(200).json(Object.assign({ configured: true, list: list.map(publicMeta), hidden, over, own }, caps));
+      return res.status(200).json(Object.assign({ configured: true, list: list.map(publicMeta), hidden, over, own, trash: trash.map(x => Object.assign(publicMeta(x), { rm: x.rm })) }, caps));
     }
 
     if (req.method !== "POST") { res.setHeader("Allow", "GET, POST"); return res.status(405).json({ error: "method" }); }
@@ -329,9 +373,38 @@ module.exports = async (req, res) => {
       if (!d) return res.status(400).json({ error: "domain" });
       const list = await getJSON(K_LIST, []);
       const old = list.find(x => x.d === d);
-      if (old) { await setJSON(K_LIST, list.filter(x => x.d !== d)); await dropRows(d, old.ch); }
+      if (old) {
+        const rest = list.filter(x => x.d !== d);
+        await setJSON(K_LIST, rest);
+        const trash = await getJSON(K_TRASH, []);
+        await saveTrash([Object.assign({}, old, { rm: new Date().toISOString() })].concat(trash.filter(x => x.d !== d)), rest.map(x => x.d));
+      }
       const hidden = await getJSON(K_HIDDEN, []);
       if (!hidden.includes(d)) await setJSON(K_HIDDEN, hidden.concat(d).slice(-50));
+      return res.status(200).json({ ok: true });
+    }
+
+    if (action === "restore") {   // aus dem Papierkorb zurückholen – ohne neuen Ahrefs-Abruf
+      const d = normDomain(body.domain);
+      const trash = await getJSON(K_TRASH, []);
+      const e = trash.find(x => x.d === d);
+      if (!e) return res.status(404).json({ error: "unknown" });
+      const list = await getJSON(K_LIST, []);
+      if (!list.some(x => x.d === d)) {
+        if (list.length >= MAX_COMPS) return res.status(409).json({ error: "limit", max: MAX_COMPS });
+        const meta = Object.assign({}, e); delete meta.rm;
+        await setJSON(K_LIST, list.concat(meta));
+      }
+      await setJSON(K_TRASH, trash.filter(x => x.d !== d));
+      await setJSON(K_HIDDEN, (await getJSON(K_HIDDEN, [])).filter(x => x !== d));
+      return res.status(200).json({ meta: publicMeta(e) });
+    }
+
+    if (action === "purge") {     // endgültig löschen
+      const d = normDomain(body.domain);
+      const trash = await getJSON(K_TRASH, []);
+      const e = trash.find(x => x.d === d);
+      if (e) { await setJSON(K_TRASH, trash.filter(x => x.d !== d)); if (!(await getJSON(K_LIST, [])).some(x => x.d === d)) await dropRows(d, e.ch); }
       return res.status(200).json({ ok: true });
     }
 
