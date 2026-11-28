@@ -1,0 +1,5 @@
+{
+  "functions": {
+    "api/competitors.js": { "maxDuration": 60 }
+  }
+}
