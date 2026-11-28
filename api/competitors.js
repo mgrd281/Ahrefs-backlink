@@ -2,7 +2,7 @@
 //
 // Umgebungsvariablen:
 //   AHREFS_API_KEY     – Ahrefs API-Schlüssel (Ahrefs → Account settings → API keys). Ohne ihn geht nur der CSV-Import.
-//   KV_REST_API_URL + KV_REST_API_TOKEN (oder UPSTASH_REDIS_REST_URL + _TOKEN) – Upstash Redis zum gemeinsamen Speichern.
+//   KV_REST_API_URL + KV_REST_API_TOKEN (oder UPSTASH_REDIS_REST_URL + _TOKEN, auch mit Präfix) – Upstash Redis zum gemeinsamen Speichern.
 //   TRACKER_PIN        – optional; wenn gesetzt, braucht jede Änderung (und jeder Ahrefs-Abruf) diese PIN.
 //   AHREFS_MAX_ROWS    – optional; Obergrenze verweisender Domains pro Abruf (Standard 20000).
 //
@@ -18,10 +18,12 @@
 // POST {action:"unhide", domain} / {action:"spam", domain, value}
 //
 // Zeilenformat (kompakt): [domain, dr, traffic(-1 = unbekannt), dofollow(1/0/-1), ahrefsSpam(1/0), url, neu(1/0)]
+// Zeilen liegen in Blöcken unter tracker:bl:<domain>:<gen>:<i>; jeder Abruf/Import schreibt eine neue Generation und
+// schaltet erst danach um – ein abgebrochener Abruf beschädigt die vorhandenen Daten nicht. (Ältere Einträge ohne gen: tracker:bl:<domain>:<i>.)
+// Alle POSTs: nur Content-Type application/json, nicht von fremden Seiten; mit TRACKER_PIN zusätzlich X-Tracker-Pin.
 
-const KV_URL = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
-const KV_TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
-const PIN = process.env.TRACKER_PIN || "";
+const { kvEnv, makeRedis, PIN, pinIsEmptyVar, guardWrite, withLock, parseBody } = require("./_shared");
+const KV = kvEnv();
 const AHREFS_KEY = (process.env.AHREFS_API_KEY || "").trim();   // verträgt ein mitkopiertes Leerzeichen/Zeilenende
 const MAX_ROWS = Math.min(Math.max(parseInt(process.env.AHREFS_MAX_ROWS, 10) || 20000, 100), 25000);
 const MAX_COMPS = 15;
@@ -38,41 +40,35 @@ const K_OVER = "tracker:spam";
 const K_OWN = "tracker:own";
 const K_DATA = d => `tracker:bl:${d}`;
 
-const hasKV = () => !!(KV_URL && KV_TOKEN);
-
-async function redis(cmd) {
-  const r = await fetch(KV_URL, {
-    method: "POST",
-    headers: { Authorization: `Bearer ${KV_TOKEN}`, "Content-Type": "application/json" },
-    body: JSON.stringify(cmd),
-  });
-  if (!r.ok) throw new Error(`redis ${r.status}`);
-  return (await r.json()).result;
-}
+const hasKV = () => !!(KV.url && KV.token);
+const redis = hasKV() ? makeRedis(KV) : null;
 async function getJSON(key, def) {
   try { const v = await redis(["GET", key]); return v ? JSON.parse(v) : def; } catch (e) { if (e instanceof SyntaxError) return def; throw e; }
 }
 const setJSON = (key, val) => redis(["SET", key, JSON.stringify(val)]);
 
-async function saveRows(d, rows) {
+const chunkKey = (d, gen, i) => gen ? `${K_DATA(d)}:${gen}:${i}` : `${K_DATA(d)}:${i}`;
+const newGen = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+async function saveRows(d, rows, gen) {
   const s = JSON.stringify(rows);
   const parts = [];
   for (let i = 0; i < s.length; i += CHUNK) parts.push(s.slice(i, i + CHUNK));
   if (!parts.length) parts.push("[]");
-  for (let i = 0; i < parts.length; i++) await redis(["SET", `${K_DATA(d)}:${i}`, parts[i]]);
+  for (let i = 0; i < parts.length; i++) await redis(["SET", chunkKey(d, gen, i), parts[i]]);
   return parts.length;
 }
-async function loadRows(d, ch) {
-  if (!ch) return [];
-  const keys = Array.from({ length: ch }, (_, i) => `${K_DATA(d)}:${i}`);
+async function loadRows(m) {   // m = gespeicherte Meta {d, ch, gen?}
+  if (!m || !m.ch) return [];
+  const keys = Array.from({ length: m.ch }, (_, i) => chunkKey(m.d, m.gen, i));
   const vals = await redis(["MGET", ...keys]);
   if (!Array.isArray(vals) || vals.some(v => typeof v !== "string")) return null;
   try { return JSON.parse(vals.join("")); } catch (e) { return null; }
 }
-async function dropRows(d, ch) {
-  const n = Math.max(ch || 0, 1) + 2;
-  await redis(["DEL", ...Array.from({ length: n }, (_, i) => `${K_DATA(d)}:${i}`)]);
+async function dropRows(m) {
+  const n = Math.max(m.ch || 0, 1) + (m.gen ? 0 : 2);
+  await redis(["DEL", ...Array.from({ length: n }, (_, i) => chunkKey(m.d, m.gen, i))]);
 }
+const sameRows = (a, b) => a && b && a.d === b.d && (a.gen || "") === (b.gen || "");
 
 /* ---------- Ahrefs ---------- */
 
@@ -105,7 +101,9 @@ async function limitsLeft() {   // wirft bei Fehlern (für den Schlüssel-Test)
 }
 const unitsLeft = () => limitsLeft().catch(() => null);
 
-/* Hinweise auf vertippte Variablennamen in Vercel – nur NAMEN, nie Werte, und nur wenn die richtige Variable fehlt */
+/* Hinweise auf vertippte Variablennamen in Vercel – nur NAMEN, nie Werte, und nur wenn die richtige Variable fehlt.
+   Ein Name zählt nur, wenn er dem gesuchten Namen am nächsten liegt (nicht z. B. AHREFS_MAX_ROW → AHREFS_MAX_ROWS). */
+const KNOWN = ["AHREFS_API_KEY", "AHREFS_MAX_ROWS", "TRACKER_PIN", "KV_REST_API_URL", "KV_REST_API_TOKEN", "UPSTASH_REDIS_REST_URL", "UPSTASH_REDIS_REST_TOKEN"];
 function lev(a, b) {
   const m = a.length, n = b.length, d = Array.from({ length: m + 1 }, (_, i) => [i]);
   for (let j = 1; j <= n; j++) d[0][j] = j;
@@ -113,13 +111,15 @@ function lev(a, b) {
   return d[m][n];
 }
 function envHints() {
-  const keys = Object.keys(process.env);
-  const near = (want, re, k, skip = []) => keys.filter(n => n !== want && !skip.includes(n) && n.length < 40 && (re.test(n) || lev(n.toUpperCase(), want) <= k)).slice(0, 3);
+  const keys = Object.keys(process.env).filter(n => n.length < 40 && !KNOWN.includes(n));
+  const nearest = n => KNOWN.map(k => [k, lev(n.toUpperCase(), k)]).sort((a, b) => a[1] - b[1])[0];
+  const near = (want, extra) => keys.filter(n => { const [k, dist] = nearest(n); return k === want && (dist <= 3 || extra.test(n)); }).slice(0, 3);
   return {
-    ahrefs: AHREFS_KEY ? [] : near("AHREFS_API_KEY", /AHREF|AHRF|HREFS/i, 2, ["AHREFS_MAX_ROWS"]),
+    ahrefs: AHREFS_KEY ? [] : near("AHREFS_API_KEY", /^(?=.*A?HREF)(?=.*(KEY|TOKEN))/i),
     ahrefsEmpty: !AHREFS_KEY && Object.prototype.hasOwnProperty.call(process.env, "AHREFS_API_KEY"),
-    pin: PIN ? [] : near("TRACKER_PIN", /TRACKER/i, 2),
-    kvPartial: !!KV_URL !== !!KV_TOKEN,
+    pin: PIN ? [] : near("TRACKER_PIN", /^(?=.*TRACK)(?=.*(PIN|PASS|PWD))/i),
+    pinEmpty: pinIsEmptyVar(),
+    kvPartial: !!KV.partial,
   };
 }
 
@@ -219,29 +219,38 @@ function cleanMeta(m, d, n) {
 /* ---------- Speicher-Helfer ---------- */
 
 // Papierkorb kürzen: höchstens TRASH_MAX Einträge, höchstens TRASH_DAYS alt; Daten herausgefallener Einträge löschen
-async function saveTrash(trash, keepRowsOf) {
+async function saveTrash(trash, list) {
   const cut = Date.now() - TRASH_DAYS * 864e5;
   const kept = [], gone = [];
   for (const x of trash) (kept.length < TRASH_MAX && Date.parse(x.rm || 0) >= cut ? kept : gone).push(x);
-  for (const x of gone) if (!keepRowsOf.includes(x.d)) await dropRows(x.d, x.ch);
+  for (const x of gone) if (!list.some(m => sameRows(m, x))) await dropRows(x);
   await setJSON(K_TRASH, kept);
   return kept;
 }
 
+// Neue Zeilen zuerst unter einer neuen Generation speichern, dann umschalten, dann alte Daten löschen
 async function putCompetitor(meta, rows) {
-  const list = await getJSON(K_LIST, []);
-  const old = list.find(x => x.d === meta.d);
-  if (!old && list.length >= MAX_COMPS) { const e = new Error("limit"); e.code = "limit"; throw e; }
-  const trash = await getJSON(K_TRASH, []);
-  const binned = trash.find(x => x.d === meta.d);   // teilt sich die Zeilen-Schlüssel mit dem Papierkorb
-  const ch = await saveRows(meta.d, rows);
-  const prevCh = Math.max(old ? old.ch || 0 : 0, binned ? binned.ch || 0 : 0);
-  if (prevCh > ch) await redis(["DEL", ...Array.from({ length: prevCh - ch }, (_, i) => `${K_DATA(meta.d)}:${ch + i}`)]);
-  if (binned) await setJSON(K_TRASH, trash.filter(x => x.d !== meta.d));
-  const full = Object.assign({}, meta, { ch });
-  const next = old ? list.map(x => (x.d === meta.d ? full : x)) : list.concat(full);
-  await setJSON(K_LIST, next);
-  await setJSON(K_HIDDEN, (await getJSON(K_HIDDEN, [])).filter(x => x !== meta.d));
+  const gen = newGen();
+  const pre = await getJSON(K_LIST, []);
+  if (!pre.some(x => x.d === meta.d) && pre.length >= MAX_COMPS) { const e = new Error("limit"); e.code = "limit"; throw e; }
+  const ch = await saveRows(meta.d, rows, gen);
+  const full = Object.assign({}, meta, { ch, gen });
+  const stale = [];
+  try {
+    await withLock(redis, "comps", async () => {
+      const list = await getJSON(K_LIST, []);
+      const old = list.find(x => x.d === meta.d);
+      if (!old && list.length >= MAX_COMPS) { const e = new Error("limit"); e.code = "limit"; throw e; }
+      const trash = await getJSON(K_TRASH, []);
+      const binned = trash.find(x => x.d === meta.d);
+      await setJSON(K_LIST, old ? list.map(x => (x.d === meta.d ? full : x)) : list.concat(full));
+      if (binned) { await setJSON(K_TRASH, trash.filter(x => x.d !== meta.d)); stale.push(binned); }
+      if (old) stale.push(old);
+      const hidden = await getJSON(K_HIDDEN, []);
+      if (hidden.includes(meta.d)) await setJSON(K_HIDDEN, hidden.filter(x => x !== meta.d));
+    });
+  } catch (e) { await dropRows(full).catch(() => {}); throw e; }
+  for (const m of stale) if (!sameRows(m, full)) await dropRows(m).catch(() => {});
   return full;
 }
 
@@ -260,7 +269,8 @@ function sendErr(res, e) {
     return res.status(502).json({ error: code, status: e.status, detail: e.message });
   }
   if (e && e.code === "limit") return res.status(409).json({ error: "limit", max: MAX_COMPS });
-  return res.status(500).json({ error: "storage" });
+  res.setHeader("Retry-After", "5");
+  return res.status(503).json({ error: "storage", retry: true });
 }
 
 /* ---------- Handler ---------- */
@@ -285,8 +295,8 @@ module.exports = async (req, res) => {
         const d = normDomain(q.d);
         const meta = (await getJSON(K_LIST, [])).find(x => x.d === d);
         if (!meta) return res.status(404).json({ error: "unknown" });
-        const rows = await loadRows(d, meta.ch);
-        if (!rows) return res.status(500).json({ error: "storage" });
+        const rows = await loadRows(meta);
+        if (!rows) { res.setHeader("Retry-After", "5"); return res.status(503).json({ error: "storage", retry: true }); }
         if (q.v && q.v === meta.at) res.setHeader("Cache-Control", "private, max-age=31536000, immutable");
         return res.status(200).json({ d, at: meta.at, rows });
       }
@@ -298,9 +308,8 @@ module.exports = async (req, res) => {
     }
 
     if (req.method !== "POST") { res.setHeader("Allow", "GET, POST"); return res.status(405).json({ error: "method" }); }
-    if (PIN && req.headers["x-tracker-pin"] !== PIN) return res.status(401).json({ error: "pin" });
-    let body = req.body || {};
-    if (typeof body === "string") { try { body = JSON.parse(body || "{}"); } catch (e) { body = {}; } }
+    if (await guardWrite(req, res, redis)) return;
+    const body = parseBody(req);
     const action = body.action;
 
     if (action === "preview" || action === "pull") {
@@ -329,7 +338,7 @@ module.exports = async (req, res) => {
         list = await getJSON(K_LIST, []);
         const old = list.find(x => x.d === d);
         if (!old && list.length >= MAX_COMPS) return res.status(409).json({ error: "limit", max: MAX_COMPS });
-        if (old) { const r = await loadRows(d, old.ch); if (r) prev = new Set(r.map(x => x[0])); }
+        if (old) { const r = await loadRows(old); if (r) prev = new Set(r.map(x => x[0])); }
       }
 
       const select = ["url_from", "root_name_source", "domain_rating_source", "is_dofollow", "is_spam"];
@@ -337,7 +346,7 @@ module.exports = async (req, res) => {
       const [bl, dr, ...ownRes] = await Promise.all([
         ahrefs("site-explorer/all-backlinks", {
           target: d, mode: "subdomains", history: "live", aggregation: "1_per_domain",
-          select: select.join(","), order_by: "domain_rating_source:desc", limit, timeout: 50,
+          select: select.join(","), order_by: "domain_rating_source:desc", limit, timeout: 40,
         }),
         domainRating(d).catch(() => 0),
         ...stores.map(s => ownLinks(s).then(list => ({ s, list })).catch(() => null)),
@@ -348,13 +357,14 @@ module.exports = async (req, res) => {
       const own = {};
       for (const o of ownRes) if (o) own[o.s] = { at: meta.at, list: o.list };
 
+      const leftP = unitsLeft();   // parallel zum Speichern, damit die 60 s Laufzeit reichen
       let saved = false;
       if (hasKV()) {
         await putCompetitor(meta, rows);
         for (const [s, v] of Object.entries(own)) await redis(["HSET", K_OWN, s, JSON.stringify(v)]);
         saved = true;
       }
-      const left = await unitsLeft();
+      const left = await leftP;
       return res.status(200).json({ meta, rows, own, saved, left, more: raw.length >= limit && limit >= MAX_ROWS });
     }
 
@@ -371,20 +381,23 @@ module.exports = async (req, res) => {
     if (action === "remove") {
       const d = normDomain(body.domain);
       if (!d) return res.status(400).json({ error: "domain" });
-      const list = await getJSON(K_LIST, []);
-      const old = list.find(x => x.d === d);
-      if (old) {
-        const rest = list.filter(x => x.d !== d);
-        await setJSON(K_LIST, rest);
-        const trash = await getJSON(K_TRASH, []);
-        await saveTrash([Object.assign({}, old, { rm: new Date().toISOString() })].concat(trash.filter(x => x.d !== d)), rest.map(x => x.d));
-      }
-      const hidden = await getJSON(K_HIDDEN, []);
-      if (!hidden.includes(d)) await setJSON(K_HIDDEN, hidden.concat(d).slice(-50));
-      return res.status(200).json({ ok: true });
+      return await withLock(redis, "comps", async () => {
+        const list = await getJSON(K_LIST, []);
+        const old = list.find(x => x.d === d);
+        if (old) {
+          const rest = list.filter(x => x.d !== d);
+          await setJSON(K_LIST, rest);
+          const trash = await getJSON(K_TRASH, []);
+          await saveTrash([Object.assign({}, old, { rm: new Date().toISOString() })].concat(trash.filter(x => x.d !== d)), rest);
+        } else {   // vorgegebener Wettbewerber aus dem Stand: nur ausblenden
+          const hidden = await getJSON(K_HIDDEN, []);
+          if (!hidden.includes(d)) await setJSON(K_HIDDEN, hidden.concat(d).slice(-200));
+        }
+        return res.status(200).json({ ok: true });
+      });
     }
 
-    if (action === "restore") {   // aus dem Papierkorb zurückholen – ohne neuen Ahrefs-Abruf
+    if (action === "restore") return await withLock(redis, "comps", async () => {   // aus dem Papierkorb zurückholen – ohne neuen Ahrefs-Abruf
       const d = normDomain(body.domain);
       const trash = await getJSON(K_TRASH, []);
       const e = trash.find(x => x.d === d);
@@ -396,23 +409,24 @@ module.exports = async (req, res) => {
         await setJSON(K_LIST, list.concat(meta));
       }
       await setJSON(K_TRASH, trash.filter(x => x.d !== d));
-      await setJSON(K_HIDDEN, (await getJSON(K_HIDDEN, [])).filter(x => x !== d));
+      const hidden = await getJSON(K_HIDDEN, []);
+      if (hidden.includes(d)) await setJSON(K_HIDDEN, hidden.filter(x => x !== d));
       return res.status(200).json({ meta: publicMeta(e) });
-    }
+    });
 
-    if (action === "purge") {     // endgültig löschen
+    if (action === "purge") return await withLock(redis, "comps", async () => {     // endgültig löschen
       const d = normDomain(body.domain);
       const trash = await getJSON(K_TRASH, []);
       const e = trash.find(x => x.d === d);
-      if (e) { await setJSON(K_TRASH, trash.filter(x => x.d !== d)); if (!(await getJSON(K_LIST, [])).some(x => x.d === d)) await dropRows(d, e.ch); }
+      if (e) { await setJSON(K_TRASH, trash.filter(x => x.d !== d)); if (!(await getJSON(K_LIST, [])).some(m => sameRows(m, e))) await dropRows(e); }
       return res.status(200).json({ ok: true });
-    }
+    });
 
-    if (action === "unhide") {
+    if (action === "unhide") return await withLock(redis, "comps", async () => {
       const d = normDomain(body.domain);
       await setJSON(K_HIDDEN, (await getJSON(K_HIDDEN, [])).filter(x => x !== d));
       return res.status(200).json({ ok: true });
-    }
+    });
 
     if (action === "spam") {
       const d = String(body.domain || "").toLowerCase();

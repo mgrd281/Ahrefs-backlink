@@ -49,5 +49,11 @@ API:
 - `POST /api/marks` `{storeOp:"add"|"remove"|"restore", domain, seed?, index?}` – einzelne Shop-Änderung (Geräte überschreiben sich nicht);
   `{storeList}` – ganze Liste; `{stores}` – alte Form (fügt hinzu, holt Gelöschtes nie zurück); `{batch}` – Haken zusammenführen (nur ergänzen);
   `{domain, marks}` – Haken einer Seite.
+- `POST /api/marks` `{domain, store, at|null}` – ein einzelner Haken; der Server führt ihn mit den Haken der anderen Shops zusammen.
 - `GET /api/competitors?test=ahrefs` – prüft den Schlüssel (ohne PIN, ohne Units) und meldet die übrigen Units.
+- Alle POSTs: nur `Content-Type: application/json`, keine Anfragen fremder Seiten; mit `TRACKER_PIN` zusätzlich der Header
+  `X-Tracker-Pin` (arabische Ziffern und Leerzeichen am Rand werden angeglichen, nach 10 Fehlversuchen 15 Minuten Sperre).
+- Wettbewerber-Zeilen werden je Abruf unter einer neuen Generation gespeichert (`tracker:bl:<domain>:<gen>:<n>`);
+  ein abgebrochener Abruf beschädigt die vorhandenen Daten nicht.
+- Fällt der Server aus, nachdem der Abgleich schon lief, zeigt die Seite den letzten abgeglichenen Stand (nur lesen) und versucht es weiter.
 - `POST /api/competitors` `{action: "preview" | "pull" | "import" | "remove" | "restore" | "purge" | "unhide" | "spam", …}`.

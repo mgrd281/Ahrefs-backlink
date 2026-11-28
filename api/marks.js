@@ -10,33 +10,26 @@
 // POST { storeList: [...] }          → vollständige Shop-Liste speichern (gelöschte Shops werden als „zuletzt gelöscht“ vermerkt)
 // POST { stores: [...] }             → alte Form aus älteren geöffneten Seiten: darf Shops hinzufügen, holt gelöschte nie zurück
 // POST { batch: {domain: {shop: ISO}} } → Haken zusammenführen (einmalig beim Umzug vom Browser in die Datenbank; nur hinzufügen)
-// POST { domain, marks: {shop: ISO} } → Haken einer Seite speichern
+// POST { domain, store, at: ISO|null } → einen Haken setzen/entfernen (bevorzugt; Haken anderer Shops bleiben unberührt)
+// POST { domain, marks: {shop: ISO} } → alle Haken einer Seite speichern (alte Form)
+// Alle POSTs: nur Content-Type application/json, nicht von fremden Seiten; mit TRACKER_PIN zusätzlich X-Tracker-Pin.
 //
 // tracker:stores:v2 = {"v":2,"list":[...],"removed":[{d,at,i}],"at":ISO}  (ein reines Array aus der Vorversion wird weiter gelesen)
 // Shop-Änderungen berühren tracker:marks nie: Haken eines gelöschten Shops bleiben erhalten und erscheinen wieder, wenn er zurückkommt.
 
-const URL = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
-const TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
-const PIN = process.env.TRACKER_PIN || "";
+const { kvEnv, makeRedis, PIN, guardWrite, withLock, parseBody } = require("./_shared");
+const KV = kvEnv();
+const URL = KV.url, TOKEN = KV.token;
 const HASH = "tracker:marks";
 const STORES = "tracker:stores";
 const STORES_V2 = "tracker:stores:v2";
 const MAX_SHOPS = 20;
 
-async function redis(cmd) {
-  const r = await fetch(URL, {
-    method: "POST",
-    headers: { Authorization: `Bearer ${TOKEN}`, "Content-Type": "application/json" },
-    body: JSON.stringify(cmd),
-  });
-  if (!r.ok) throw new Error(`redis ${r.status}`);
-  return (await r.json()).result;
-}
+const redis = URL && TOKEN ? makeRedis(KV) : null;
 
 const isDomain = s => typeof s === "string" && /^[a-z0-9.-]{3,120}$/i.test(s);
 const isIso = s => typeof s === "string" && !isNaN(Date.parse(s));
 const cleanList = arr => [...new Set(arr.filter(isDomain).map(s => s.toLowerCase()))].slice(0, MAX_SHOPS);
-const kvPartial = () => !!(process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL) !== !!(process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN);
 
 function readV2(raw) {
   let v;
@@ -61,7 +54,7 @@ const tomb = (d, i) => ({ d, at: new Date().toISOString(), i });
 
 module.exports = async (req, res) => {
   res.setHeader("Cache-Control", "no-store");
-  if (!URL || !TOKEN) return res.status(200).json({ configured: false, pin: !!PIN, kvPartial: kvPartial() });
+  if (!redis) return res.status(200).json({ configured: false, pin: !!PIN, kvPartial: !!KV.partial });
 
   try {
     if (req.method === "GET") {
@@ -81,14 +74,14 @@ module.exports = async (req, res) => {
     }
 
     if (req.method === "POST") {
-      if (PIN && req.headers["x-tracker-pin"] !== PIN) return res.status(401).json({ error: "pin" });
-      let body = req.body || {};
-      if (typeof body === "string") { try { body = JSON.parse(body || "{}"); } catch (e) { body = {}; } }
+      if (await guardWrite(req, res, redis)) return;
+      const body = parseBody(req);
 
       // 1) einzelne Shop-Änderung (neue Seiten)
       if (typeof body.storeOp === "string") {
         const d = String(body.domain || "").toLowerCase();
         if (!isDomain(d)) return res.status(400).json({ error: "domain" });
+        return await withLock(redis, "shops", async () => {
         let s = readV2(await redis(["GET", STORES_V2]));
         if (!s) {   // allererste Änderung: Ausgangsliste = aktuelle Liste der Seite (Standard-Shops + alte Zusatz-Shops)
           let legacy = [];
@@ -114,20 +107,23 @@ module.exports = async (req, res) => {
         } else return res.status(400).json({ error: "op" });
         if (!s.list.length) return res.status(400).json({ error: "seed" });
         return res.status(200).json(await writeV2(s));
+        });
       }
 
       // 2) vollständige Liste (Vorversion / Umzug)
       if (Array.isArray(body.storeList)) {
         const list = cleanList(body.storeList);
         if (!list.length) return res.status(400).json({ error: "empty" });
-        const prev = readV2(await redis(["GET", STORES_V2])) || { list: [], removed: [] };
-        let removed = prev.removed.filter(r => !list.includes(r.d));
-        prev.list.forEach((d, i) => { if (!list.includes(d)) removed = [tomb(d, i)].concat(removed.filter(r => r.d !== d)); });
-        return res.status(200).json(await writeV2({ list, removed: removed.slice(0, 30) }));
+        return await withLock(redis, "shops", async () => {
+          const prev = readV2(await redis(["GET", STORES_V2])) || { list: [], removed: [] };
+          let removed = prev.removed.filter(r => !list.includes(r.d));
+          prev.list.forEach((d, i) => { if (!list.includes(d)) removed = [tomb(d, i)].concat(removed.filter(r => r.d !== d)); });
+          return res.status(200).json(await writeV2({ list, removed: removed.slice(0, 30) }));
+        });
       }
 
       // 3) alte Form {stores} aus älteren geöffneten Seiten: darf hinzufügen, holt gelöschte Shops nie zurück
-      if (Array.isArray(body.stores)) {
+      if (Array.isArray(body.stores)) return await withLock(redis, "shops", async () => {
         const s = readV2(await redis(["GET", STORES_V2]));
         if (!s) {
           await redis(["SET", STORES, JSON.stringify(cleanList(body.stores))]);
@@ -135,8 +131,8 @@ module.exports = async (req, res) => {
         }
         const add = cleanList(body.stores).filter(d => !s.list.includes(d) && !s.removed.some(r => r.d === d));
         if (add.length) { s.list = cleanList(s.list.concat(add)); return res.status(200).json(await writeV2(s)); }
-        return res.status(200).json({ ok: true });
-      }
+        return res.status(200).json({ ok: true, storeList: s.list, removedStores: s.removed, storesAt: s.at });
+      });
 
       // 4) Haken zusammenführen (Umzug aus dem Browser). Vorhandene Haken bleiben; es wird nur ergänzt.
       if (body.batch && typeof body.batch === "object" && !Array.isArray(body.batch)) {
@@ -153,7 +149,21 @@ module.exports = async (req, res) => {
         return res.status(200).json({ ok: true, n: args.length / 2 });
       }
 
-      // 5) Haken einer Seite
+      // 5) ein Haken (eine Seite, ein Shop) – zusammengeführt mit den Haken anderer Shops
+      if (isDomain(body.domain) && typeof body.store === "string" && "at" in body) {
+        const d = body.domain.toLowerCase(), st = body.store.toLowerCase();
+        if (!isDomain(st) || (body.at !== null && !isIso(body.at))) return res.status(400).json({ error: "bad request" });
+        return await withLock(redis, "mark:" + d, async () => {
+          let cur = {};
+          try { cur = JSON.parse((await redis(["HGET", HASH, d])) || "{}") || {}; } catch (e) {}
+          if (body.at) cur[st] = body.at; else delete cur[st];
+          if (Object.keys(cur).length) await redis(["HSET", HASH, d, JSON.stringify(cur)]);
+          else await redis(["HDEL", HASH, d]);
+          return res.status(200).json({ ok: true, marks: cur });
+        });
+      }
+
+      // 6) alle Haken einer Seite (alte Form)
       if (isDomain(body.domain) && body.marks && typeof body.marks === "object") {
         const marks = {};
         for (const [s, at] of Object.entries(body.marks)) if (isDomain(s) && isIso(at)) marks[s] = at;
@@ -167,6 +177,7 @@ module.exports = async (req, res) => {
     res.setHeader("Allow", "GET, POST");
     return res.status(405).json({ error: "method" });
   } catch (e) {
-    return res.status(500).json({ error: "storage" });
+    res.setHeader("Retry-After", "5");
+    return res.status(503).json({ error: "storage", retry: true });
   }
 };

@@ -76,6 +76,7 @@ a{color:inherit}
 .wrap{max-width:1060px;margin:0 auto;padding:0 16px}
 b,.num{font-variant-numeric:tabular-nums}
 html:has(dialog[open]){overflow:hidden}
+html{scroll-padding-top:calc(var(--topbar-h) + 72px);scroll-padding-bottom:96px}
 .spin{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-inline-end-color:transparent;border-radius:50%;animation:rot .8s linear infinite;flex:none}
 @keyframes rot{to{transform:rotate(360deg)}}
 .fav{position:relative;flex:none;width:28px;height:28px;border-radius:8px;background:var(--brand-soft);color:var(--brand-600);display:inline-grid;place-items:center;font-weight:700;font-size:13px;overflow:hidden}
@@ -90,6 +91,8 @@ html:has(dialog[open]){overflow:hidden}
 .tbtn{height:36px;min-width:36px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;border-radius:var(--r-full);border:1px solid var(--line);background:var(--surface);font-weight:600;font-size:var(--fs-13);cursor:pointer;white-space:nowrap}
 .tbtn .q{width:20px;height:20px;border-radius:50%;background:var(--sunk);display:grid;place-items:center;font-weight:700;font-size:12px}
 .setup .dot{width:8px;height:8px;border-radius:50%;background:var(--ink-3);flex:none}
+.setup .gear{display:none} .setup .gear svg{width:16px;height:16px}
+#setupTxt{display:inline-flex;align-items:center;gap:6px}
 .setup[data-s="todo"] .dot{background:var(--amber)} .setup[data-s="ok"] .dot{background:var(--ok)} .setup[data-s="ok"]{color:var(--ink-3)}
 @media (prefers-reduced-motion:no-preference){ .setup.pulse .dot{animation:pulse 1.2s ease 3} }
 @keyframes pulse{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--amber) 30%,transparent)}}
@@ -160,7 +163,8 @@ html:has(dialog[open]){overflow:hidden}
 .search > svg{position:absolute;inset-inline-start:12px;top:12px;width:20px;height:20px;color:var(--ink-3);pointer-events:none}
 .segm{display:inline-flex;padding:3px;border-radius:var(--r-md);background:var(--sunk);gap:2px}
 .segm button{border:0;background:none;height:38px;padding:0 12px;border-radius:9px;font-weight:600;font-size:var(--fs-13);color:var(--ink-3);cursor:pointer;white-space:nowrap}
-.segm button .n{opacity:.75;margin-inline-start:4px;font-variant-numeric:tabular-nums}
+.segm button .n{color:var(--ink-2);margin-inline-start:4px;font-variant-numeric:tabular-nums}
+.segm [aria-pressed="true"] .n{color:var(--ink)}
 .segm [aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:var(--sh-1)}
 .fbtn{height:44px;display:inline-flex;align-items:center;gap:8px;padding:0 14px;border-radius:var(--r-md);border:1px solid var(--line-strong);background:var(--surface);font-weight:600;cursor:pointer;white-space:nowrap}
 .fbtn svg,.ibtn svg{width:20px;height:20px}
@@ -193,7 +197,7 @@ html:has(dialog[open]){overflow:hidden}
 .ck > span:first-child{width:28px;height:28px;border-radius:50%;border:2px solid var(--line-strong);background:var(--surface);display:grid;place-items:center;transition:background .15s,border-color .15s,transform .15s}
 .ck svg{width:16px;height:16px;stroke:transparent}
 .ck[aria-checked="true"] > span{background:var(--c);border-color:var(--c)} .ck[aria-checked="true"] svg{stroke:var(--on-shop)}
-.ck:disabled{opacity:.5;cursor:progress} .ck.have{cursor:default} .ck.have > span:first-child{border-style:dashed;background:transparent}
+.ck:disabled,.ck[aria-disabled="true"]{opacity:.5;cursor:progress} .ck.have{cursor:default} .ck.have > span:first-child{border-style:dashed;background:transparent}
 .ck.pop > span:first-child{animation:pop .3s var(--ease-out)} @keyframes pop{40%{transform:scale(1.18)}}
 .open{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;padding:0 14px;border-radius:var(--r-md);border:1px solid var(--line);background:var(--surface);color:var(--ink);font-weight:600;text-decoration:none;white-space:nowrap}
 .open svg{width:16px;height:16px} [dir="rtl"] .open svg,[dir="rtl"] .ext svg{transform:scaleX(-1)}
@@ -239,7 +243,10 @@ html:has(dialog[open]){overflow:hidden}
 
 /* sheet: desktop modal / phone bottom sheet */
 dialog.sheet{border:1px solid var(--line);padding:0;background:var(--surface);color:var(--ink);box-shadow:var(--sh-3);width:min(600px,calc(100vw - 32px));max-height:min(780px,calc(100dvh - 48px));border-radius:var(--r-xl)}
-dialog.sheet[open]{display:flex;flex-direction:column}
+dialog.sheet[open]{display:flex;flex-direction:column;overflow-x:hidden}
+dialog.sheet:has(.toast.show) .sheet-b{padding-bottom:96px}
+.pacts .btn,.guard .btn,.cq .btn{white-space:normal;text-align:center}
+.finfo .spin{vertical-align:-2px}
 dialog.sheet::backdrop{background:var(--backdrop)}
 .grab{display:none}
 .sheet-h{display:flex;align-items:center;gap:12px;min-height:60px;padding-block:8px;padding-inline:20px 10px;border-bottom:1px solid var(--line);flex:none}
@@ -251,7 +258,8 @@ dialog.sheet::backdrop{background:var(--backdrop)}
 .sheet-f .spacer{margin-inline-end:auto}
 .tabs{display:flex;gap:4px;margin:12px 20px 0;padding:3px;background:var(--sunk);border-radius:var(--r-md);flex:none}
 .tabs [role="tab"]{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;background:none;height:40px;border-radius:9px;font-weight:600;color:var(--ink-3);cursor:pointer;white-space:nowrap}
-.tabs [role="tab"] svg{width:18px;height:18px} .tabs .n{opacity:.7;font-variant-numeric:tabular-nums}
+.tabs [role="tab"] svg{width:18px;height:18px;flex:none} .tabs .n{color:var(--ink-2);font-variant-numeric:tabular-nums}
+.tabs [role="tab"]{min-width:0} .tabs [role="tab"] > span:not(.n){overflow:hidden;text-overflow:ellipsis}
 .tabs [aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:var(--sh-1)}
 .panel{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-content:start}
 .explain{display:flex;gap:10px;align-items:flex-start;margin:0;border-radius:var(--r-md);padding:12px 14px;font-size:var(--fs-14);color:var(--ink-2)}
@@ -271,9 +279,9 @@ html[dir="rtl"] input[dir="ltr"]:placeholder-shown{text-align:right}
 .item:first-child{border-top:0}
 .item .av{width:32px;height:32px;border-radius:9px;background:var(--c);color:var(--on-shop);display:grid;place-items:center;font-weight:700}
 .item .info{min-width:0;display:grid}
-.item .nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:start;display:flex;align-items:center;gap:6px;min-width:0}
-.item .nm bdi{overflow:hidden;text-overflow:ellipsis}
-.item button.nm{border:0;background:none;padding:0;cursor:pointer;color:var(--ink)}
+.item .nm{font-weight:700;text-align:start;display:flex;align-items:center;flex-wrap:wrap;gap:2px 6px;min-width:0}
+.item .nm bdi{overflow-wrap:anywhere}
+.item button.nm{border:0;background:none;padding:6px 0;cursor:pointer;color:var(--ink)}
 .item .meta{font-size:var(--fs-13);color:var(--ink-3)} .item .meta > span{unicode-bidi:isolate}
 .item .curb{font-size:12px;font-weight:700;background:var(--brand-soft);color:var(--brand-600);border-radius:var(--r-full);padding:1px 8px;flex:none}
 .item .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
@@ -419,8 +427,10 @@ html[dir="rtl"] input[dir="ltr"]:placeholder-shown{text-align:right}
 
 /* phone */
 @media (max-width:760px){
-  .topbar{position:static} .logo{display:none} .tbtn .t,.fbtn .t{display:none} .tbtn{padding:0 10px}
-  .langsw{background:none;padding:0} .langsw [aria-pressed="true"]{display:none} .langsw button{border:1px solid var(--line);background:var(--surface);height:36px;min-width:36px}
+  html{scroll-padding-top:72px}
+  .topbar{position:static} .logo{display:none} .tbtn .t,.fbtn .t,.hbtn .t{display:none} .tbtn{padding:0 10px;height:44px;min-width:44px} .setup .gear{display:inline-flex}
+  .setup-row details > summary{min-height:44px} .unspam,.envname .copy{min-height:40px}
+  .langsw{background:none;padding:0} .langsw [aria-pressed="true"]{display:none} .langsw button{border:1px solid var(--line);background:var(--surface);height:44px;min-width:44px}
   .langsw .long{display:none} .langsw .short{display:inline}
   .lede{font-size:var(--fs-14);margin-top:10px;line-height:1.5}
   .hcard{padding:16px} .big b{font-size:var(--fs-28)} .big{margin-top:12px} .mini{display:none}
@@ -429,6 +439,7 @@ html[dir="rtl"] input[dir="ltr"]:placeholder-shown{text-align:right}
   .cchips{grid-column:1/-1;grid-row:2;flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px;padding:2px 16px;scrollbar-width:none;
     -webkit-mask-image:linear-gradient(to left,transparent,#000 16px,#000 calc(100% - 16px),transparent);mask-image:linear-gradient(to left,transparent,#000 16px,#000 calc(100% - 16px),transparent)}
   .cchips::-webkit-scrollbar{display:none} .cchip,.edit{height:44px}
+  .cchips{padding-block:6px;margin-block:-4px}
   .toolbar{top:0;flex-wrap:nowrap} .only-m{display:grid} .search{display:none} .segm{flex:1;min-width:0} .segm button{flex:1 1 auto;padding:0 8px;min-width:0;white-space:nowrap} .segm button .n{margin-inline-start:3px}
   .toolbar.searching{flex-wrap:wrap} .toolbar.searching .search{display:block;flex-basis:100%;order:-1}
   .toolbar.searching #searchBtn{display:none}
@@ -436,13 +447,13 @@ html[dir="rtl"] input[dir="ltr"]:placeholder-shown{text-align:right}
   .search #searchX{position:absolute;inset-inline-end:0;top:0}
   .backbar .note{flex-basis:100%}
   .row{grid-template-columns:auto minmax(0,1fr) auto;gap:10px;padding:8px 12px;min-height:64px}
-  .rfav,.rmeta .opt,.open .t{display:none} .open{width:44px;height:44px;padding:0}
+  .rfav,.rmeta .m-hide,.open .t{display:none} .open{width:44px;height:44px;padding:0}
   .item{grid-template-columns:auto minmax(0,1fr)} .item > .acts{grid-column:1/-1;justify-content:stretch} .item > .acts > *{flex:1;min-height:44px}
 }
 @media (max-width:600px){
   dialog.sheet{width:100%;max-width:100%;margin:auto 0 0;max-height:92dvh;border-radius:var(--r-xl) var(--r-xl) 0 0;border-bottom:0}
   .grab{display:block;width:40px;height:5px;border-radius:3px;background:var(--line-strong);opacity:.5;margin:8px auto 0;flex:none}
-  .sheet-f .btn{flex:1;min-height:48px} .crow{flex-wrap:wrap} .crow .btn{flex:1}
+  .sheet-f .btn{flex:1;min-height:48px} .sheet-f .wide{flex-basis:100%;order:-1} .crow{flex-wrap:wrap} .crow .btn{flex:1}
   .sheet-b{padding:14px 16px 18px} .sheet-h{padding-inline:16px 8px} .tabs{margin-inline:16px}
   .pstats{grid-template-columns:1fr 1fr}
 }
@@ -474,7 +485,7 @@ html[dir="rtl"] input[dir="ltr"]:placeholder-shown{text-align:right}
       <div class="shopsel">
         <span class="av" id="shopAv" aria-hidden="true"></span>
         <select id="shopSel"></select>
-        <button type="button" class="hbtn" data-lists="shops" data-k="lists-shops"><span data-i="EDIT"></span><span data-t="editBtn"></span></button>
+        <button type="button" class="hbtn" data-lists="shops" data-k="lists-shops"><span data-i="EDIT"></span><span class="t" data-t="editBtn"></span></button>
       </div>
       <div class="big"><b id="pDone">0</b><span id="pOf"></span></div>
       <div class="track" aria-hidden="true"><i id="pBar"></i></div>
@@ -571,7 +582,7 @@ html[dir="rtl"] input[dir="ltr"]:placeholder-shown{text-align:right}
   <form class="sheet-b pinform" id="pinForm">
     <p data-t="pinNeed"></p>
     <label for="pinIn" data-t="pinLbl" style="font-weight:700"></label>
-    <input id="pinIn" type="password" autocomplete="current-password" aria-describedby="pinHelp pinErr">
+    <input id="pinIn" type="password" autocomplete="current-password" required aria-describedby="pinHelp pinErr">
     <p class="hint" id="pinHelp" data-t="pinHelp"></p>
     <p class="ferr" id="pinErr" role="alert" hidden></p>
     <button type="submit" class="btn pri" data-t="pinGo"></button>
@@ -586,8 +597,8 @@ const T = {
     docTitle: "فرص التسجيل لمتاجري", h1: "فرص التسجيل لمتاجري",
     sub: "مواقع تذكر منافسيكِ — سجّلي متاجركِ فيها واحداً تلو الآخر.",
     helpBtn: "كيف يعمل؟", setupWord: "الإعداد", setupReady: "جاهز", setupA: "الإعداد: {n} من 3 جاهزة",
-    workingFor: "أعمل الآن لمتجر:", editBtn: "إضافة / حذف", editShopsA: "إضافة أو حذف متاجري", editCompsA: "إضافة أو حذف المنافسين",
-    pOf: "من {n} موقعاً سجّلتِ فيها", pMini: "القوية: {h} من {H} · المتبقي: {r}",
+    workingFor: "أعمل الآن لمتجر:", editBtn: "إضافة / حذف", editShopsA: "إضافة / حذف: متاجري", editCompsA: "إضافة / حذف: المنافسون",
+    pOf: "من {x} سجّلتِ فيها", pMini: "القوية: {h} من {H} · المتبقي: {r}",
     rowComps: "المنافسون:", allComps: "الكل", compChipT: "متجر منافس — نعرض المواقع التي تذكره",
     saved: "محفوظ ومتزامن", local: "محفوظ في هذا المتصفح", saving: "جارٍ الحفظ…", loading: "جارٍ التحميل…", ro: "عرض فقط",
     localA: "محفوظ في هذا المتصفح فقط. افتحي الإعداد لتفعيل المزامنة بين أجهزتكِ.",
@@ -596,29 +607,29 @@ const T = {
     filterBtn: "فلترة وترتيب", filterA: "فلترة وترتيب ({n} مفعّل)", fTitle: "الفلترة والترتيب",
     fStr: "القوة", fStrAll: "الكل", fStrong: "القوية فقط", fNormal: "العادية فقط",
     fShow: "إظهار", fNew: "الجديدة منذ آخر تحديث فقط", fMulti: "التي تذكر أكثر من منافس فقط",
-    fSort: "الترتيب", sDR: "الأقوى أولاً", sTR: "الأكثر زوّاراً", sCM: "تذكر منافسين أكثر", sAZ: "أبجدياً",
-    fHave: "مواقع فيها {s} أصلاً", fSpam: "مواقع مخفية (سبام)", fReset: "مسح", fApply: "اعرضي {n} موقعاً",
+    fSort: "الترتيب", sDR: "الأقوى أولاً", sTR: "الأكثر زيارات", sCM: "تذكر منافسين أكثر", sAZ: "أبجدياً",
+    fHave: "مواقع فيها {s} أصلاً", fSpam: "مواقع مخفية (سبام)", fReset: "مسح", fApply: "اعرضي {x}",
     tokRemoveA: "إزالة الفلتر: {f}", back: "رجوع إلى الفرص",
     haveNote: "{s} موجود في هذه المواقع أصلاً، فلا داعي للتسجيل فيها.",
-    spamNote: "{n} موقعاً مزعجاً أو وهمياً يذكر منافسيكِ. أخفيناها لأنها ليست فرصاً، فلا تسجّلي فيها. إن كان أحدها موقعاً حقيقياً اضغطي «ليس سبام».",
-    unspam: "ليس سبام", unspamA: "{d} ليس سبام — أعيديه إلى الفرص",
-    liveN: "يظهر {n} موقعاً", more: "اعرضي المزيد ({n} متبقية)", loadingRows: "جارٍ تحميل بيانات المنافسين…",
+    spamNote: "مواقع مزعجة أو وهمية تذكر منافسيكِ ({n}). أخفيناها لأنها ليست فرصاً، فلا تسجّلي فيها. إن كان أحدها موقعاً حقيقياً اضغطي «ليس سبام».",
+    unspam: "ليس سبام", unspamA: "ليس سبام: {d}",
+    liveN: "يظهر {x}", more: "اعرضي المزيد ({n} متبقية)", loadingRows: "جارٍ تحميل بيانات المنافسين…",
     emptyCompsT: "لا يوجد منافسون بعد", emptyCompsP: "أضيفي متجراً منافساً، وسنجمع لكِ المواقع التي تذكره.", emptyCompsB: "أضيفي أول منافس",
     emptyOpenT: "أحسنتِ! لم يبقَ أي موقع لمتجر {s}.", emptyOpenB: "اعرضي كل المواقع",
     emptyDoneT: "لم تعلّمي أي موقع بعد لمتجر {s}.", emptyDoneP: "افتحي أول موقع في «المتبقي»، سجّلي متجركِ فيه، ثم اضغطي الدائرة ✓.", emptyDoneB: "اذهبي إلى المتبقي",
     emptyFilterT: "لا مواقع بهذا البحث أو الفلتر.", emptyFilterB: "امسحي البحث والفلاتر",
     s3: "قوي جداً", s2: "قوي", s1: "عادي",
-    visitsC: "{n} زيارة شهرياً", dfShort: "يساعد في جوجل", mentions: "يذكر: {c}", newPill: "جديد",
-    doneOn: "✓ {s} · {date}", open: "فتح", openA: "افتحي {d} في نافذة جديدة",
+    visitsC: "{x} شهرياً", dfShort: "يساعد في جوجل", mentions: "يذكر: {c}", newPill: "جديد",
+    doneOn: "✓ {s} · {date}", open: "فتح", openA: "فتح: {d}",
     mark: "علّمي أنكِ سجّلتِ {s} في {d}", detailsHint: "— التفاصيل", haveA: "{s} موجود في هذا الموقع أصلاً",
     tOn: "سجّلتِ {s} في {d} ✓", tOff: "أُلغيت علامة {d} لمتجر {s}", undo: "تراجع", tUndone: "تم التراجع",
-    rdStrength: "القوة: {w} — تقييم Ahrefs {dr} من 100", rdStrHelp: "التسجيل في موقع قوي أنفع من عشرات المواقع الضعيفة.",
-    rdVisits: "{n} زائر شهرياً", rdVisitsNone: "لا نعرف عدد الزوّار",
+    rdStrength: "القوة: {w} — تقييمها {dr} من 100 (حسب Ahrefs)", rdStrHelp: "التسجيل في موقع قوي أنفع من عشرات المواقع الضعيفة.",
+    rdVisits: "{x} شهرياً", rdVisitsNone: "لا نعرف عدد الزيارات",
     rdDf: "الرابط يساعد ترتيبكِ في جوجل (dofollow).", rdNf: "الرابط يجلب زوّاراً فقط ولا يؤثر في ترتيب جوجل (nofollow).",
     rdComps: "يذكر هؤلاء المنافسين:", rdCompLink: "الصفحة التي تذكر {c}", rdMarks: "سجّلتِ فيه:", rdNoMarks: "لم تسجّلي فيه بعد.",
     rdHave: "{s} موجود في هذا الموقع أصلاً — لا داعي للتسجيل.",
-    rdOpen: "افتحي الموقع", rdCopy: "انسخي الرابط", copied: "نُسخ ✓", rdSpam: "أخفي هذا الموقع (سبام)",
-    rdStrT: "القوة", rdVisT: "الزوّار", rdLinkT: "نوع الرابط",
+    rdOpen: "افتحي الموقع", rdCopy: "انسخي الرابط", copied: "نُسخ ✓", rdSpam: "أخفي هذا الموقع (سبام)", rdMark: "✓ سجّلتُ {s} هنا", rdUnmark: "إلغاء العلامة",
+    rdStrT: "القوة", rdVisT: "الزيارات", rdLinkT: "نوع الرابط",
     tSpam: "أُخفي {d} مع المواقع المزعجة", tUnspam: "أُعيد {d} إلى الفرص",
     nextT: "الخطوة التالية لمتجر {s}", nextOpen: "افتحي الموقع", nextDone: "✓ سجّلتُ", nextSkip: "تخطّي",
     // shops & competitors sheet
@@ -626,60 +637,61 @@ const T = {
     shopsExplain: "**متاجري** = المتاجر التي تملكينها أنتِ. لها تضعين علامة ✓ بعد التسجيل في موقع.",
     compsExplain: "**المنافسون** = متاجر غيركِ تبيع مثلكِ. نجمع المواقع التي تذكرها لتسجّلي فيها أنتِ أيضاً.",
     addShopLbl: "أضيفي متجراً تملكينه", add: "إضافة", curBadge: "الحالي",
-    ticksN: "سجّلتِ في {n} موقعاً", ticks0: "لا علامات بعد", useNow: "اعملي عليه",
-    moveToComp: "⇄ نقل إلى المنافسين", moveToCompA: "انقلي {d} إلى المنافسين",
-    moveToShop: "⇄ نقل إلى متاجري", moveToShopA: "انقلي {d} إلى متاجري",
-    del: "حذف", delShopA: "احذفي {d} من متاجري", delCompA: "احذفي المنافس {d}",
+    ticksN: "سجّلتِ في {x}", ticks0: "لا علامات بعد", useNow: "اعملي عليه",
+    moveToComp: "⇄ نقل إلى المنافسين", moveToCompA: "⇄ نقل إلى المنافسين: {d}",
+    moveToShop: "⇄ نقل إلى متاجري", moveToShopA: "⇄ نقل إلى متاجري: {d}",
+    del: "حذف", delShopA: "حذف: {d}", delCompA: "حذف: {d}",
     delShopQ: "حذف {d} من متاجري؟", delShopP: "علاماتكِ ({n}) تبقى محفوظة، وتعود إذا أعدتِه.",
-    delCompQ: "حذف المنافس {d}؟", delCompP: "ستختفي مواقعه ({n}) من قائمة الفرص. يمكنكِ استعادته لاحقاً من «محذوفون».",
-    delCompPLocal: "ستختفي مواقعه ({n}) من قائمة الفرص. يمكنكِ التراجع خلال ثوانٍ.",
-    delCompPSnap: "ستختفي مواقعه ({n}) من القائمة. يمكنكِ إعادته متى شئتِ من «محذوفون».",
+    delCompQ: "حذف المنافس {d}؟", delCompP: "ستختفي من القائمة {x} لا يذكرها منافس آخر. يمكنكِ استعادته لاحقاً من «محذوفون».",
+    delCompPLocal: "ستختفي من القائمة {x} لا يذكرها منافس آخر. يمكنكِ التراجع خلال ثوانٍ.",
+    delCompPSnap: "ستختفي من القائمة {x} لا يذكرها منافس آخر. يمكنكِ إعادته متى شئتِ من «محذوفون».",
     yesDel: "نعم، احذفي", cancel: "إلغاء", lastShop: "يجب أن يبقى متجر واحد على الأقل.",
     recentShops: "محذوفة مؤخراً:", hiddenH: "محذوفون:", restoreChip: "{d} · إعادة",
     tShopDel: "حُذف {d} من متاجري. علاماته ({n}) محفوظة.", tShopDel0: "حُذف {d} من متاجري.", tShopDelCur: "تعملين الآن على {s}.",
-    tShopAdded: "أُضيف {d} إلى متاجري.", tShopBack: "عاد {d} مع {n} علامة ✓.",
-    tMovedToComp: "نُقل {d} من متاجري. أكملي إضافته كمنافس.", tMovedToShop: "نُقل {d} إلى متاجري.",
+    tShopAdded: "أُضيف {d} إلى متاجري.", tShopBack: "عاد {d} مع {x} ✓.",
+    tMovedToComp: "نُقل {d} إلى المنافسين.", fromShopNote: "{d} يبقى في «متاجري» حتى تكتمل إضافته كمنافس، ثم يُنقل تلقائياً.", tMovedToShop: "نُقل {d} إلى متاجري.",
     removed: "حُذف المنافس {d}", tCompBack: "عاد المنافس {d}",
     badStore: "اكتبي اسم نطاق صحيح، مثل myshop.de", badComp: "اكتبي نطاقاً صحيحاً، مثل competitor.de", dupStore: "{d} موجود في متاجري.",
     errLast: "لا يمكن حذف آخر متجر.", errMax: "الحد الأقصى 20 متجراً.",
     syncGone: "حُذف {d} من جهاز آخر. تعملين الآن على {s}.",
     gIsShopT: "{d} موجود في «متاجري».", gIsShopQ: "هل هو في الحقيقة متجر منافس؟", gIsShopYes: "نعم، انقليه إلى المنافسين", gIsShopNo: "لا، هو متجري",
     gIsCompT: "{d} موجود في قائمة المنافسين.", gIsCompQ: "هل هو متجركِ أنتِ؟", gIsCompYes: "نعم، انقليه إلى متاجري", gIsCompNo: "لا، هو منافس",
-    gShopGone: "حذفتِ {d} من متاجري من قبل. أعيديه وتعود علاماته ({n}).", gShopGoneBtn: "أعيديه",
+    gShopGone: "حذفتِ {d} من متاجري من قبل. أعيديه وتعود علاماته ({n}).", gShopGone0: "حذفتِ {d} من متاجري من قبل. يمكنكِ إعادته.", gShopGoneBtn: "أعيديه",
     gCompGone: "حذفتِ هذا المنافس من قبل. أعيديه دون تكلفة.", gAlreadyComp: "{d} في قائمة المنافسين بالفعل.", gShowOpp: "اعرضي فرصه",
     gSite: "{d} موقع يذكر منافسيكِ (فرصة في قائمتكِ)، وليس متجراً منافساً.",
-    cmAddLbl: "أضيفي متجراً منافساً", cmPh: "competitor.de", cmCheck: "فحص",
+    cmAddLbl: "أضيفي متجراً منافساً", cmPh: "competitor.de", cmCheck: "فحص", cmNext: "متابعة", shopPh: "myshop.de",
     cmHintKey: "سنعرض لكِ عدد المواقع التي تذكره والتكلفة قبل البدء.",
     cmHintNoKey: "الجلب التلقائي غير مفعّل، لكن يمكنكِ الإضافة بملف من Ahrefs.",
-    listH: "منافسوكِ ({n})", cMeta: "{n} فرصة · {src} · {date}", srcSnap: "مدمج", srcApi: "Ahrefs", srcCsv: "ملف",
-    showOppA: "اعرضي فرص {d}", refresh: "تحديث", refreshA: "حدّثي بيانات {d}",
+    listH: "منافسوكِ ({n})", cMeta: "{x} · {src} · {date}", srcSnap: "من البداية", srcApi: "Ahrefs", srcCsv: "ملف",
+    showOppA: "{d} — اعرضي فرصه", refresh: "تحديث", refreshA: "تحديث: {d}",
     csvSummary: "لديكِ ملف CSV من Ahrefs؟ استورديه هنا", restore: "إعادة",
     // competitor add flow
-    checking: "جارٍ فحص {d} في Ahrefs…", pvHead: "{d} مذكور في {n} موقع", pvDetails: "التفاصيل",
-    rdL: "موقع يذكره", blL: "رابطاً إجمالاً", drL: "تقييم Ahrefs", already: "في قائمتكِ · آخر تحديث {date}",
+    checking: "جارٍ فحص {d} في Ahrefs…", pvHead: "{d} مذكور في {x}", pvDetails: "التفاصيل",
+    rdL: "موقع يذكره", blL: "رابط إجمالاً", drL: "تقييم Ahrefs", already: "في قائمتكِ · آخر تحديث {date}",
     howMany: "كم موقعاً نجلب؟ (الأقوى أولاً)", limAll: "الكل", limTop: "أقوى {n}",
     trTog: "عدد زوّار كل موقع", trCost: "التكلفة ×3",
     costP: "يستهلك نحو {p}٪ من رصيدكِ المتبقي هذا الشهر", costU: "≈ {u} وحدة من {l} متبقية", costOnly: "التكلفة التقديرية: ≈ {u} وحدة",
     noUnits: "الرصيد المتبقي لا يكفي. اختاري عدداً أقل أو ألغي عدد الزوّار.",
-    pullAll: "اجلبي كل المواقع ({n})", pullTop: "اجلبي أقوى {n}", refreshBtn: "حدّثي البيانات ({n})",
+    pullWait: "انتظري حتى ينتهي جلب {d}.", pullAll: "اجلبي كل المواقع ({n})", pullTop: "اجلبي أقوى {n}", refreshBtn: "حدّثي البيانات ({n})",
     none: "لم يجد Ahrefs مواقع تذكر {d}. تأكدي من كتابة النطاق.",
-    ps1: "الاتصال بـ Ahrefs", ps2: "جلب {n} موقع يذكر {d}", ps3: "فرز الفرص وإخفاء السبام", ps4: "الحفظ والمزامنة",
+    ps1: "الاتصال بـ Ahrefs", ps2: "جلب {x} يذكر {d}", ps3: "فرز الفرص وإخفاء السبام", ps4: "الحفظ والمزامنة",
     bgNote: "يمكنكِ إغلاق هذه النافذة، وسنخبركِ عند الانتهاء.",
-    doneAdd: "تمت إضافة {d}", doneUpd: "تم تحديث {d}", doneHead: "{n} فرصة جديدة في قائمتكِ", doneMore: "التفاصيل",
-    rN: "موقع يذكره", rFresh: "فرصة جديدة على قائمتكِ", rStrong: "فرصة قوية ({x})", rShared: "تذكر أيضاً منافساً آخر", rSpam: "موقع مخفي (سبام)", rHave: "{s} موجود فيها أصلاً", rNw: "جديدة منذ آخر تحديث",
+    doneAdd: "تمت إضافة {d}", doneUpd: "تم تحديث {d}", doneHead: "أُضيفت إلى قائمتكِ {x}", doneMore: "التفاصيل",
+    rN: "موقع يذكره", rFresh: "فرصة جديدة على قائمتكِ", rStrong: "فرصة قوية (تقييم 30+)", rShared: "تذكر أيضاً منافساً آخر", rSpam: "موقع مخفي (سبام)", rHave: "{s} موجود فيها أصلاً", rNw: "جديدة منذ آخر تحديث",
     showOpp: "اعرضي الفرص", another: "أضيفي منافساً آخر",
     moreAvail: "لدى Ahrefs مواقع أكثر من الحد المسموح. ارفعي AHREFS_MAX_ROWS في Vercel لجلبها كلها.",
-    toastDone: "{d}: أُضيفت {n} فرصة جديدة", toastShow: "اعرضي",
+    toastDone: "{d}: أُضيفت {x}", toastShow: "اعرضي",
     dropMain: "اسحبي ملف CSV هنا أو اضغطي للاختيار", dropSub: "تقرير Backlinks أو Referring domains من Ahrefs",
     reading: "جارٍ قراءة {f}…", csvFound: "عدد المواقع التي تذكر المنافس في الملف: {n}", csvFor: "لأي منافس هذا الملف؟", csvGo: "إضافة إلى القائمة",
     csvBadT: "لم نتعرّف على الملف", csvBad: "صدّري من Ahrefs ملف CSV (Site Explorer ← Backlinks أو Referring domains) ثم حاولي مرة أخرى.",
     nkT: "أضيفي {d} بملف من Ahrefs", nk1: "افتحي تقرير {d} في Ahrefs وسجّلي الدخول.", nk2: "اختاري «One link per domain» ثم Export ← CSV.",
-    nk3: "اسحبي الملف إلى هنا أو اضغطي «اختاري الملف».", nkOpen: "افتحي في Ahrefs", nkPick: "اختاري الملف", nkAuto: "أو فعّلي الجلب التلقائي",
+    nk3: "اضغطي المربع أدناه واختاري الملف الذي نزّلتِه (أو اسحبيه إليه).", nkOpen: "افتحي في Ahrefs", nkPick: "اختاري الملف", nkAuto: "أو فعّلي الجلب التلقائي",
     errT: "لم ينجح ذلك", retry: "حاولي مرة أخرى",
     errAuth: "رفض Ahrefs المفتاح. افتحي «الإعداد» واختبري المفتاح.", errRate: "Ahrefs مشغول الآن. انتظري دقيقة ثم حاولي مرة أخرى.",
     errUnits: "لا يوجد رصيد كافٍ في Ahrefs هذا الشهر.", errAhrefs: "تعذّر الوصول إلى Ahrefs ({s}). حاولي لاحقاً.", errLimit: "وصلتِ للحد الأقصى ({n} منافساً). احذفي منافساً أولاً.",
     errNet: "انقطع الاتصال أو استغرق الجلب وقتاً طويلاً. جرّبي عدداً أقل من المواقع.", errStore: "تعذّر الحفظ. حاولي مرة أخرى.",
-    errSave: "لم يُحفظ التغيير. تحققي من الاتصال وحاولي مرة أخرى.", roMsg: "يمكنكِ المشاهدة فقط.",
+    errSave: "لم يُحفظ التغيير. تحققي من الاتصال وحاولي مرة أخرى.", roMsg: "يمكنكِ المشاهدة فقط.", pinlock: "محاولات كثيرة بكلمة سر خاطئة. حاولي بعد 15 دقيقة.",
+    offline: "تعذّر الاتصال بالمزامنة. نعرض آخر نسخة محفوظة ونعيد المحاولة…", offlineS: "غير متصل", rowsErr: "تعذّر تحميل بيانات {d}.", rowsRetry: "حاولي مرة أخرى", lsFullTick: "مساحة المتصفح ممتلئة، فلم تُحفظ العلامة. احذفي منافساً مستورداً أو فعّلي المزامنة من «الإعداد».",
     lsFull: "مساحة المتصفح ممتلئة، فلم تُحفظ بيانات المنافس على هذا الجهاز. فعّلي المزامنة من «الإعداد».",
     // setup
     setupT: "الإعداد", setupTop: "التطبيق يعمل الآن ✓ — الخطوات التالية اختيارية وتضيف مزايا.",
@@ -690,6 +702,9 @@ const T = {
     suKey: "الاسم (Key):", suVal: "القيمة (Value): المفتاح الذي نسختِه من Ahrefs.",
     suA3: "افتحي Deployments ← ⋯ ← Redeploy، ثم اضغطي «اختبري المفتاح».",
     suANote: "إن لم تجدي «API keys» في حسابكِ، فاشتراككِ في Ahrefs لا يشمل الربط. استخدمي طريقة الملف بدلاً منه.",
+    suR1: "في Vercel افتحي مشروعكِ ← Settings ← Environment Variables.", suR2: "اضغطي ⋯ بجانب {bad} ← Edit، وغيّري خانة Key إلى {good} ثم Save.", suNoKeyYet: "ليس لديّ مفتاح بعد",
+    suTestTypo: "ما زال الاسم {bad}. غيّريه إلى {good} ثم Redeploy.", suPinEmpty: "المتغيّر {good} موجود لكن قيمته فارغة. اكتبي كلمة سر في خانة Value ثم Redeploy.",
+    suPNoKey: "غير مفعّل — ومفتاح Ahrefs مفعّل: أي شخص لديه رابط الصفحة يستطيع استهلاك رصيد Ahrefs. ننصح بتفعيله.",
     suTypo: "وجدنا في Vercel متغيّراً باسم {bad}. يجب أن يكون الاسم {good} حرفاً بحرف. غيّري الاسم ثم اضغطي Redeploy.",
     suEmpty: "المتغيّر {good} موجود لكن قيمته فارغة. الصقي المفتاح في خانة Value ثم Redeploy.",
     suTest: "اختبري المفتاح", suTestOk: "المفتاح يعمل ✓ · متبقٍ هذا الشهر: {u} وحدة", suTestOk0: "المفتاح يعمل ✓",
@@ -718,14 +733,16 @@ const T = {
     h2T: "المنافسون", h2P: "منافسوكِ مذكورون في مواقع كثيرة. نجمع لكِ هذه المواقع من Ahrefs.",
     h3T: "الفرص", h3P: "كل موقع في القائمة فرصة: افتحيه، سجّلي متجركِ فيه، ثم اضغطي الدائرة ✓. يُحفظ تلقائياً.",
     h4P: "تختارين المتجر الذي تعملين عليه من الأعلى: «أعمل الآن لمتجر».", helpGo: "فهمت، لنبدأ", listJoin: " و",
+    h5T: "إضافة وحذف", h5P: "زر «إضافة / حذف» بجانب متاجري وبجانب المنافسين: منه تضيفين وتحذفين وتنقلين بين القائمتين. كل حذف يمكن التراجع عنه.",
+    h6T: "الإعداد", h6P: "زر «الإعداد» في الأعلى يشرح خطوات اختيارية في Vercel: مفتاح Ahrefs، والمزامنة بين أجهزتكِ، وكلمة السر.",
     dismiss: "إغلاق", close: "إغلاق"
   },
   de: {
     docTitle: "Eintragschancen für meine Shops", h1: "Eintragschancen für meine Shops",
     sub: "Seiten, die unsere Wettbewerber erwähnen – dort nach und nach die eigenen Shops eintragen.",
     helpBtn: "So funktioniert’s", setupWord: "Einrichtung", setupReady: "Bereit", setupA: "Einrichtung: {n} von 3 erledigt",
-    workingFor: "Ich arbeite gerade für:", editBtn: "Bearbeiten", editShopsA: "Eigene Shops hinzufügen oder löschen", editCompsA: "Wettbewerber hinzufügen oder löschen",
-    pOf: "von {n} Seiten eingetragen", pMini: "Stark: {h} von {H} · Offen: {r}",
+    workingFor: "Ich arbeite gerade für:", editBtn: "Hinzufügen / Löschen", editShopsA: "Hinzufügen / Löschen: meine Shops", editCompsA: "Hinzufügen / Löschen: Wettbewerber",
+    pOf: "von {x} eingetragen", pMini: "Stark: {h} von {H} · Offen: {r}",
     rowComps: "Wettbewerber:", allComps: "Alle", compChipT: "Wettbewerber – Seiten, die ihn erwähnen",
     saved: "Synchronisiert", local: "In diesem Browser gespeichert", saving: "Speichert…", loading: "Wird geladen…", ro: "Nur Ansicht",
     localA: "Nur in diesem Browser gespeichert. Unter „Einrichtung“ lässt sich der Abgleich zwischen Geräten aktivieren.",
@@ -734,100 +751,104 @@ const T = {
     filterBtn: "Filtern & sortieren", filterA: "Filtern & sortieren ({n} aktiv)", fTitle: "Filtern & sortieren",
     fStr: "Stärke", fStrAll: "Alle", fStrong: "Nur starke", fNormal: "Nur normale",
     fShow: "Anzeigen", fNew: "Nur neue seit der letzten Aktualisierung", fMulti: "Nur bei mehreren Wettbewerbern",
-    fSort: "Sortierung", sDR: "Stärkste zuerst", sTR: "Meiste Besucher", sCM: "Mehrere Wettbewerber zuerst", sAZ: "A–Z",
-    fHave: "Seiten mit {s} schon gelistet", fSpam: "Ausgeblendet (Spam)", fReset: "Zurücksetzen", fApply: "{n} Seiten anzeigen",
+    fSort: "Sortierung", sDR: "Stärkste zuerst", sTR: "Meiste Besuche", sCM: "Mehrere Wettbewerber zuerst", sAZ: "A–Z",
+    fHave: "Seiten mit {s} schon gelistet", fSpam: "Ausgeblendet (Spam)", fReset: "Zurücksetzen", fApply: "{x} anzeigen",
     tokRemoveA: "Filter entfernen: {f}", back: "Zurück zu den Chancen",
     haveNote: "{s} ist auf diesen Seiten schon gelistet – kein Eintrag nötig.",
-    spamNote: "{n} unseriöse Seiten erwähnen die Wettbewerber. Sie sind ausgeblendet, weil sie keine Chancen sind. Ist eine doch seriös: „Kein Spam“ anklicken.",
-    unspam: "Kein Spam", unspamA: "{d} ist kein Spam – zurück zu den Chancen",
-    liveN: "{n} Seiten angezeigt", more: "Mehr anzeigen ({n} weitere)", loadingRows: "Wettbewerberdaten werden geladen…",
+    spamNote: "Unseriöse Seiten, die die Wettbewerber erwähnen ({n}). Sie sind ausgeblendet, weil sie keine Chancen sind. Ist eine doch seriös: „Kein Spam“ anklicken.",
+    unspam: "Kein Spam", unspamA: "Kein Spam: {d}",
+    liveN: "{x} angezeigt", more: "Mehr anzeigen ({n} weitere)", loadingRows: "Wettbewerberdaten werden geladen…",
     emptyCompsT: "Noch keine Wettbewerber", emptyCompsP: "Einen Wettbewerber hinzufügen – die Seiten, die ihn erwähnen, erscheinen dann hier.", emptyCompsB: "Ersten Wettbewerber hinzufügen",
     emptyOpenT: "Geschafft! Für {s} ist nichts mehr offen.", emptyOpenB: "Alle Seiten anzeigen",
     emptyDoneT: "Für {s} ist noch nichts eingetragen.", emptyDoneP: "Erste Seite unter „Offen“ öffnen, Shop eintragen, dann den Kreis ✓ antippen.", emptyDoneB: "Zu „Offen“",
     emptyFilterT: "Keine Seiten für diese Suche oder diesen Filter.", emptyFilterB: "Suche und Filter zurücksetzen",
     s3: "Sehr stark", s2: "Stark", s1: "Normal",
-    visitsC: "{n} Besuche/Monat", dfShort: "hilft bei Google", mentions: "Erwähnt: {c}", newPill: "Neu",
-    doneOn: "✓ {s} · {date}", open: "Öffnen", openA: "{d} in neuem Tab öffnen",
+    visitsC: "{x}/Monat", dfShort: "hilft bei Google", mentions: "Erwähnt: {c}", newPill: "Neu",
+    doneOn: "✓ {s} · {date}", open: "Öffnen", openA: "Öffnen: {d}",
     mark: "{d}: als eingetragen für {s} markieren", detailsHint: "– Details", haveA: "{s} ist dort schon gelistet",
     tOn: "{d} für {s} als eingetragen markiert", tOff: "Haken bei {d} für {s} entfernt", undo: "Rückgängig", tUndone: "Rückgängig gemacht",
     rdStrength: "Stärke: {w} – Ahrefs-Bewertung {dr} von 100", rdStrHelp: "Ein Eintrag auf einer starken Seite bringt mehr als viele schwache.",
-    rdVisits: "{n} Besucher pro Monat", rdVisitsNone: "Besucherzahl unbekannt",
+    rdVisits: "{x} pro Monat", rdVisitsNone: "Besuchszahl unbekannt",
     rdDf: "Der Link hilft beim Google-Ranking (dofollow).", rdNf: "Der Link bringt Besucher, aber kein Google-Ranking (nofollow).",
     rdComps: "Erwähnt diese Wettbewerber:", rdCompLink: "Seite, die {c} erwähnt", rdMarks: "Eingetragen für:", rdNoMarks: "Noch nicht eingetragen.",
     rdHave: "{s} ist dort schon gelistet – kein Eintrag nötig.",
-    rdOpen: "Seite öffnen", rdCopy: "Link kopieren", copied: "Kopiert ✓", rdSpam: "Ausblenden (Spam)",
-    rdStrT: "Stärke", rdVisT: "Besucher", rdLinkT: "Link-Art",
+    rdOpen: "Seite öffnen", rdCopy: "Link kopieren", copied: "Kopiert ✓", rdSpam: "Ausblenden (Spam)", rdMark: "✓ Für {s} eingetragen", rdUnmark: "Haken entfernen",
+    rdStrT: "Stärke", rdVisT: "Besuche", rdLinkT: "Link-Art",
     tSpam: "{d} ausgeblendet (Spam)", tUnspam: "{d} wieder bei den Chancen",
     nextT: "Nächster Schritt für {s}", nextOpen: "Seite öffnen", nextDone: "✓ Eingetragen", nextSkip: "Überspringen",
     listsTitle: "Meine Shops & Wettbewerber", tabShops: "Meine Shops", tabComps: "Wettbewerber",
     shopsExplain: "**Meine Shops** = die eigenen Shops. Für sie wird nach dem Eintragen ✓ gesetzt.",
     compsExplain: "**Wettbewerber** = fremde Shops mit ähnlichem Angebot. Die Seiten, die sie erwähnen, werden zu Chancen.",
     addShopLbl: "Eigenen Shop hinzufügen", add: "Hinzufügen", curBadge: "Aktuell",
-    ticksN: "Auf {n} Seiten eingetragen", ticks0: "Noch keine Haken", useNow: "Auswählen",
-    moveToComp: "⇄ Zu Wettbewerbern", moveToCompA: "{d} zu den Wettbewerbern verschieben",
-    moveToShop: "⇄ Zu meinen Shops", moveToShopA: "{d} zu meinen Shops verschieben",
-    del: "Löschen", delShopA: "{d} aus meinen Shops löschen", delCompA: "Wettbewerber {d} löschen",
-    delShopQ: "{d} aus meinen Shops löschen?", delShopP: "Die {n} Haken bleiben gespeichert und kommen zurück, wenn der Shop wieder hinzugefügt wird.",
-    delCompQ: "Wettbewerber {d} löschen?", delCompP: "Seine {n} Seiten verschwinden aus der Liste. Später unter „Gelöscht“ zurückholbar.",
-    delCompPLocal: "Seine {n} Seiten verschwinden aus der Liste. Kurz danach lässt es sich noch rückgängig machen.",
-    delCompPSnap: "Seine {n} Seiten verschwinden aus der Liste. Jederzeit unter „Gelöscht“ zurückholbar.",
+    ticksN: "Auf {x} eingetragen", ticks0: "Noch keine Haken", useNow: "Auswählen",
+    moveToComp: "⇄ Zu Wettbewerbern", moveToCompA: "⇄ Zu Wettbewerbern: {d}",
+    moveToShop: "⇄ Zu meinen Shops", moveToShopA: "⇄ Zu meinen Shops: {d}",
+    del: "Löschen", delShopA: "Löschen: {d}", delCompA: "Löschen: {d}",
+    delShopQ: "{d} aus meinen Shops löschen?", delShopP: "Die Haken ({n}) bleiben gespeichert und kommen zurück, wenn der Shop wieder hinzugefügt wird.",
+    delCompQ: "Wettbewerber {d} löschen?", delCompP: "{x}, die kein anderer Wettbewerber erwähnt, verschwinden aus der Liste. Später unter „Gelöscht“ zurückholbar.",
+    delCompPLocal: "{x}, die kein anderer Wettbewerber erwähnt, verschwinden aus der Liste. Kurz danach lässt es sich noch rückgängig machen.",
+    delCompPSnap: "{x}, die kein anderer Wettbewerber erwähnt, verschwinden aus der Liste. Jederzeit unter „Gelöscht“ zurückholbar.",
     yesDel: "Ja, löschen", cancel: "Abbrechen", lastShop: "Mindestens ein Shop muss bleiben.",
     recentShops: "Zuletzt gelöscht:", hiddenH: "Gelöscht:", restoreChip: "{d} · zurückholen",
     tShopDel: "{d} gelöscht. Die {n} Haken bleiben gespeichert.", tShopDel0: "{d} gelöscht.", tShopDelCur: "Aktiv ist jetzt {s}.",
-    tShopAdded: "{d} zu meinen Shops hinzugefügt.", tShopBack: "{d} ist zurück – mit {n} Haken.",
-    tMovedToComp: "{d} ist nicht mehr bei den eigenen Shops. Jetzt als Wettbewerber fertig hinzufügen.", tMovedToShop: "{d} zu meinen Shops verschoben.",
+    tShopAdded: "{d} zu meinen Shops hinzugefügt.", tShopBack: "{d} ist zurück – mit {x}.",
+    tMovedToComp: "{d} zu den Wettbewerbern verschoben.", fromShopNote: "{d} bleibt bei „Meine Shops“, bis es als Wettbewerber hinzugefügt ist – dann wird es automatisch verschoben.", tMovedToShop: "{d} zu meinen Shops verschoben.",
     removed: "Wettbewerber {d} gelöscht", tCompBack: "Wettbewerber {d} ist zurück",
     badStore: "Bitte eine gültige Domain eingeben, z. B. mein-shop.de", badComp: "Bitte eine gültige Domain eingeben, z. B. wettbewerber.de", dupStore: "{d} ist schon bei „Meine Shops“.",
     errLast: "Der letzte Shop kann nicht gelöscht werden.", errMax: "Höchstens 20 Shops.",
     syncGone: "{d} wurde auf einem anderen Gerät gelöscht. Aktiv ist jetzt {s}.",
     gIsShopT: "{d} steht bei „Meine Shops“.", gIsShopQ: "Ist es eigentlich ein Wettbewerber?", gIsShopYes: "Ja, zu den Wettbewerbern", gIsShopNo: "Nein, eigener Shop",
     gIsCompT: "{d} steht bei den Wettbewerbern.", gIsCompQ: "Ist es ein eigener Shop?", gIsCompYes: "Ja, zu meinen Shops", gIsCompNo: "Nein, Wettbewerber",
-    gShopGone: "{d} wurde gelöscht. Wieder hinzufügen – die {n} Haken sind noch da.", gShopGoneBtn: "Zurückholen",
+    gShopGone: "{d} wurde gelöscht. Wieder hinzufügen – die Haken ({n}) sind noch da.", gShopGone0: "{d} wurde früher gelöscht. Wieder hinzufügen?", gShopGoneBtn: "Zurückholen",
     gCompGone: "Dieser Wettbewerber wurde gelöscht. Ohne Kosten zurückholen.", gAlreadyComp: "{d} ist schon bei den Wettbewerbern.", gShowOpp: "Chancen anzeigen",
     gSite: "{d} ist eine Seite, die Wettbewerber erwähnt (eine Chance in der Liste), kein Wettbewerber-Shop.",
-    cmAddLbl: "Wettbewerber-Shop hinzufügen", cmPh: "wettbewerber.de", cmCheck: "Prüfen",
+    cmAddLbl: "Wettbewerber-Shop hinzufügen", cmPh: "wettbewerber.de", cmCheck: "Prüfen", cmNext: "Weiter", shopPh: "mein-shop.de",
     cmHintKey: "Vor dem Laden werden Anzahl der Seiten und Kosten angezeigt.",
     cmHintNoKey: "Automatisches Laden ist nicht eingerichtet – per Ahrefs-Datei geht es trotzdem.",
-    listH: "Unsere Wettbewerber ({n})", cMeta: "{n} Chancen · {src} · {date}", srcSnap: "Vorgegeben", srcApi: "Ahrefs", srcCsv: "CSV-Datei",
-    showOppA: "Chancen von {d} anzeigen", refresh: "Aktualisieren", refreshA: "Daten von {d} aktualisieren",
+    listH: "Unsere Wettbewerber ({n})", cMeta: "{x} · {src} · {date}", srcSnap: "Vorinstalliert", srcApi: "Ahrefs", srcCsv: "CSV-Datei",
+    showOppA: "{d} – Chancen anzeigen", refresh: "Aktualisieren", refreshA: "Aktualisieren: {d}",
     csvSummary: "Ahrefs-CSV vorhanden? Hier importieren", restore: "Zurückholen",
-    checking: "{d} wird bei Ahrefs geprüft…", pvHead: "{d} wird auf {n} Seiten erwähnt", pvDetails: "Details",
-    rdL: "verweisende Domains", blL: "Backlinks gesamt", drL: "Ahrefs-Bewertung", already: "Schon in der Liste · Stand {date}",
+    checking: "{d} wird bei Ahrefs geprüft…", pvHead: "{d} wird auf {x} erwähnt", pvDetails: "Details",
+    rdL: "Seiten erwähnen ihn", blL: "Links insgesamt", drL: "Ahrefs-Bewertung", already: "Schon in der Liste · Stand {date}",
     howMany: "Wie viele Seiten laden? (stärkste zuerst)", limAll: "Alle", limTop: "Top {n}",
     trTog: "Besucherzahlen je Seite", trCost: "Kosten ×3",
-    costP: "Verbraucht etwa {p} % des restlichen Guthabens für diesen Monat", costU: "≈ {u} von {l} übrigen Units", costOnly: "Geschätzte Kosten: ≈ {u} Units",
+    costP: "Verbraucht etwa {p} % des restlichen Guthabens für diesen Monat", costU: "≈ {u} von {l} übrigen Ahrefs-Einheiten", costOnly: "Geschätzte Kosten: ≈ {u} Ahrefs-Einheiten",
     noUnits: "Das übrige Guthaben reicht nicht. Weniger Seiten wählen oder Besucherzahlen abwählen.",
-    pullAll: "Alle {n} Seiten laden", pullTop: "Top {n} laden", refreshBtn: "Daten aktualisieren ({n})",
+    pullWait: "Bitte warten, bis {d} fertig geladen ist.", pullAll: "Alle {n} Seiten laden", pullTop: "Top {n} laden", refreshBtn: "Daten aktualisieren ({n})",
     none: "Ahrefs findet keine Seiten, die {d} erwähnen. Bitte Domain prüfen.",
-    ps1: "Verbindung zu Ahrefs", ps2: "{n} Seiten laden, die {d} erwähnen", ps3: "Chancen sortieren, Spam ausblenden", ps4: "Speichern und synchronisieren",
+    ps1: "Verbindung zu Ahrefs", ps2: "{x} laden, die {d} erwähnen", ps3: "Chancen sortieren, Spam ausblenden", ps4: "Speichern und synchronisieren",
     bgNote: "Das Fenster darf geschlossen werden – sobald alles fertig ist, erscheint eine Meldung.",
-    doneAdd: "{d} hinzugefügt", doneUpd: "{d} aktualisiert", doneHead: "{n} neue Chancen in der Liste", doneMore: "Details",
-    rN: "Seiten erwähnen ihn", rFresh: "neue Chancen in der Liste", rStrong: "starke Chancen ({x})", rShared: "erwähnen auch andere Wettbewerber", rSpam: "ausgeblendet (Spam)", rHave: "{s} schon gelistet", rNw: "neu seit der letzten Aktualisierung",
+    doneAdd: "{d} hinzugefügt", doneUpd: "{d} aktualisiert", doneHead: "{x} in der Liste", doneMore: "Details",
+    rN: "Seiten erwähnen ihn", rFresh: "neue Chancen in der Liste", rStrong: "starke Chancen (Bewertung ab 30)", rShared: "erwähnen auch andere Wettbewerber", rSpam: "ausgeblendet (Spam)", rHave: "{s} schon gelistet", rNw: "neu seit der letzten Aktualisierung",
     showOpp: "Chancen anzeigen", another: "Weiteren Wettbewerber hinzufügen",
     moreAvail: "Ahrefs kennt mehr Seiten als das Limit erlaubt. Mit AHREFS_MAX_ROWS in Vercel lässt es sich erhöhen.",
-    toastDone: "{d}: {n} neue Chancen hinzugefügt", toastShow: "Anzeigen",
+    toastDone: "{d}: {x} hinzugefügt", toastShow: "Anzeigen",
     dropMain: "CSV-Datei hierher ziehen oder klicken", dropSub: "Ahrefs-Bericht „Backlinks“ oder „Referring domains“",
     reading: "{f} wird gelesen…", csvFound: "Seiten in der Datei, die den Wettbewerber erwähnen: {n}", csvFor: "Für welchen Wettbewerber ist die Datei?", csvGo: "Zur Liste hinzufügen",
     csvBadT: "Datei nicht erkannt", csvBad: "Bitte in Ahrefs als CSV exportieren (Site Explorer → Backlinks oder Referring domains) und erneut versuchen.",
     nkT: "{d} per Ahrefs-Datei hinzufügen", nk1: "Bericht von {d} in Ahrefs öffnen und anmelden.", nk2: "„One link per domain“ wählen, dann Export → CSV.",
-    nk3: "Datei hierher ziehen oder „Datei wählen“ antippen.", nkOpen: "In Ahrefs öffnen", nkPick: "Datei wählen", nkAuto: "Oder automatisches Laden einrichten",
+    nk3: "Unten ins Feld tippen und die heruntergeladene Datei wählen (oder hineinziehen).", nkOpen: "In Ahrefs öffnen", nkPick: "Datei wählen", nkAuto: "Oder automatisches Laden einrichten",
     errT: "Hat nicht geklappt", retry: "Erneut versuchen",
     errAuth: "Ahrefs lehnt den Schlüssel ab. Unter „Einrichtung“ den Schlüssel testen.", errRate: "Ahrefs ist gerade ausgelastet. Bitte in einer Minute erneut versuchen.",
     errUnits: "Nicht genug Ahrefs-Guthaben für diesen Monat.", errAhrefs: "Ahrefs nicht erreichbar ({s}). Bitte später erneut versuchen.", errLimit: "Höchstens {n} Wettbewerber möglich. Bitte zuerst einen entfernen.",
     errNet: "Verbindung abgebrochen oder Laden dauerte zu lange. Weniger Seiten wählen und erneut versuchen.", errStore: "Speichern fehlgeschlagen. Bitte erneut versuchen.",
-    errSave: "Änderung nicht gespeichert. Bitte Verbindung prüfen und erneut versuchen.", roMsg: "Nur-Lese-Ansicht.",
+    errSave: "Änderung nicht gespeichert. Bitte Verbindung prüfen und erneut versuchen.", roMsg: "Nur-Lese-Ansicht.", pinlock: "Zu viele falsche Versuche. Bitte in 15 Minuten erneut versuchen.",
+    offline: "Abgleich gerade nicht erreichbar. Der letzte Stand wird angezeigt, neuer Versuch läuft…", offlineS: "Offline", rowsErr: "Daten von {d} konnten nicht geladen werden.", rowsRetry: "Erneut versuchen", lsFullTick: "Browser-Speicher voll – der Haken wurde nicht gespeichert. Einen importierten Wettbewerber löschen oder unter „Einrichtung“ den Abgleich aktivieren.",
     lsFull: "Browser-Speicher voll – Wettbewerberdaten wurden auf diesem Gerät nicht gespeichert. Unter „Einrichtung“ den Abgleich aktivieren.",
     setupT: "Einrichtung", setupTop: "Die App funktioniert bereits ✓ – die folgenden Schritte sind optional.",
-    suAT: "Wettbewerber automatisch aus Ahrefs laden", suAOk: "Aktiv · diesen Monat übrig: {u} Units", suAOk0: "Aktiv ✓",
+    suAT: "Wettbewerber automatisch aus Ahrefs laden", suAOk: "Aktiv · diesen Monat übrig: {u} Ahrefs-Einheiten", suAOk0: "Aktiv ✓",
     suANo: "Nicht aktiv – Wettbewerber lassen sich auch per Ahrefs-Datei hinzufügen.",
     suA1: "In Ahrefs: Account settings → API keys → Create key, dann den Schlüssel kopieren.",
     suA2: "In Vercel: Projekt → Settings → Environment Variables → Add.",
     suKey: "Name (Key):", suVal: "Wert (Value): der kopierte Ahrefs-Schlüssel.",
     suA3: "Deployments → ⋯ → Redeploy, dann „Schlüssel testen“ antippen.",
     suANote: "Gibt es „API keys“ im Konto nicht, enthält das Ahrefs-Abo keinen API-Zugang. Dann die Datei-Methode verwenden.",
+    suR1: "In Vercel: Projekt → Settings → Environment Variables.", suR2: "Bei {bad} auf ⋯ → Edit, den Key in {good} ändern, dann Save.", suNoKeyYet: "Noch kein Schlüssel vorhanden",
+    suTestTypo: "Die Variable heißt noch {bad}. In {good} umbenennen, dann Redeploy.", suPinEmpty: "{good} ist angelegt, aber leer. Passwort bei „Value“ eintragen, dann Redeploy.",
+    suPNoKey: "Nicht aktiv – und der Ahrefs-Schlüssel ist gesetzt: Jeder mit dem Link kann Ahrefs-Guthaben verbrauchen. Empfohlen.",
     suTypo: "In Vercel gibt es eine Variable namens {bad}. Der Name muss genau {good} lauten. Umbenennen, dann Redeploy.",
     suEmpty: "{good} ist angelegt, aber leer. Schlüssel bei „Value“ einfügen, dann Redeploy.",
-    suTest: "Schlüssel testen", suTestOk: "Schlüssel funktioniert ✓ · diesen Monat übrig: {u} Units", suTestOk0: "Schlüssel funktioniert ✓",
+    suTest: "Schlüssel testen", suTestOk: "Schlüssel funktioniert ✓ · diesen Monat übrig: {u} Ahrefs-Einheiten", suTestOk0: "Schlüssel funktioniert ✓",
     suTestAuth: "Ahrefs lehnt den Schlüssel ab. Vollständig neu kopieren, dann Redeploy.",
     suTestNo: "Noch kein Schlüssel gefunden. Nach dem Hinzufügen Redeploy ausführen und erneut testen.",
     suTestDown: "Ahrefs antwortet gerade nicht. In einer Minute erneut versuchen.", suTestUnits: "Das Ahrefs-Guthaben für diesen Monat ist aufgebraucht.", suTestRate: "Ahrefs ist ausgelastet. In einer Minute erneut versuchen.",
@@ -851,6 +872,8 @@ const T = {
     h2T: "Wettbewerber", h2P: "Die Wettbewerber werden auf vielen Seiten erwähnt. Diese Seiten holen wir aus Ahrefs.",
     h3T: "Chancen", h3P: "Jede Seite ist eine Chance: öffnen, Shop eintragen, dann den Kreis ✓ antippen. Wird automatisch gespeichert.",
     h4P: "Den Shop, für den gerade eingetragen wird, oben bei „Ich arbeite gerade für“ wählen.", helpGo: "Verstanden, los geht’s", listJoin: ", ",
+    h5T: "Hinzufügen & löschen", h5P: "„Hinzufügen / Löschen“ neben den eigenen Shops und neben den Wettbewerbern: dort hinzufügen, löschen oder zwischen beiden Listen verschieben. Jedes Löschen lässt sich rückgängig machen.",
+    h6T: "Einrichtung", h6P: "Der Knopf „Einrichtung“ oben erklärt optionale Schritte in Vercel: Ahrefs-Schlüssel, Abgleich zwischen Geräten, Passwort.",
     dismiss: "Schließen", close: "Schließen"
   }
 };
@@ -884,6 +907,7 @@ const I = {
   BACK: svg('<path d="M15 6l-6 6 6 6"/>'),
   DONE: svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
   SPARK: svg('<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/>'),
+  GEAR: svg('<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>'),
 };
 const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 
@@ -905,7 +929,8 @@ let stores = DEFAULT_STORES.slice(), cur = stores[0], removedStores = [];
 let done = new Map();      // domain -> {store: ISO date}
 let mode = "loading";      // loading | db | local | ro
 const pending = new Set();
-let storeBusy = 0, marksSig = "", migratedN = 0, srvMarks = null;
+let storeBusy = 0, marksSig = "", migratedN = 0, srvMarks = null, opGen = 0, compGen = 0, retryMs = 5000, retryTimer = null;
+const rowsErr = new Map();
 let shown = PAGE;
 
 /* competitors */
@@ -920,10 +945,42 @@ let cs = { k: "idle" };    // competitor add-flow stage
 let cErr = "", cBusy = 0, unitsLeft = null;
 
 /* sheets */
-let tab = "shops", shopConfirm = "", compConfirm = "", detailsD = "", pinRetry = null;
+let tab = "shops", shopConfirm = "", compConfirm = "", detailsD = "", pinRetries = [];
 
 const $ = s => document.querySelector(s);
-const t = (k, v) => { let s = T[lang][k]; if (s === undefined) s = T.de[k] || ""; if (v) for (const [a, b] of Object.entries(v)) s = s.split("{" + a + "}").join(b); return s; };
+const t = (k, v) => {
+  let s = T[lang][k]; if (s === undefined) s = T.de[k] || "";
+  if (v) for (const [a, b] of Object.entries(v)) s = s.split("{" + a + "}").join(b);
+  if (lang === "ar") s = s.replace(/ ← /g, " \u200f←\u200f ");   // keep Latin menu paths in reading order inside Arabic text
+  return s;
+};
+const PL = {
+  ar: {
+    sites: { one: "موقع واحد", two: "موقعين", few: "{n} مواقع", many: "{n} موقعاً", other: "{n} موقع" },
+    opps: { one: "فرصة واحدة", two: "فرصتين", few: "{n} فرص", many: "{n} فرصة", other: "{n} فرصة" },
+    newOpps: { one: "فرصة جديدة واحدة", two: "فرصتين جديدتين", few: "{n} فرص جديدة", many: "{n} فرصة جديدة", other: "{n} فرصة جديدة" },
+    ticks: { one: "علامة واحدة", two: "علامتين", few: "{n} علامات", many: "{n} علامة", other: "{n} علامة" },
+    visits: { one: "زيارة واحدة", two: "زيارتين", few: "{n} زيارات", many: "{n} زيارة", other: "{n} زيارة" },
+  },
+  de: {
+    sites: { one: "1 Seite", other: "{n} Seiten" }, opps: { one: "1 Chance", other: "{n} Chancen" }, newOpps: { one: "1 neue Chance", other: "{n} neue Chancen" },
+    ticks: { one: "1 Haken", other: "{n} Haken" }, visits: { one: "1 Besuch", other: "{n} Besuche" },
+  },
+};
+const PR = {};
+const pl = (k, n, shown) => {
+  const f = PL[lang][k]; let r = "other";
+  try { r = (PR[lang] || (PR[lang] = new Intl.PluralRules(lang))).select(n); } catch (e) {}
+  return (f[r] || f.other).replace("{n}", shown || NF.format(n));
+};
+const activeKey = () => { const a = document.activeElement; if (!a || a === document.body) return null; const k = a.closest && a.closest("[data-k]"); return k ? k.dataset.k : null; };
+function restoreKey(k) {
+  if (!k) return;
+  const a = document.activeElement;
+  if (a && a !== document.body && document.contains(a)) return;
+  const el = document.querySelector(`[data-k="${CSS.escape(k)}"]`);
+  if (el && !el.disabled && !el.closest("[hidden]")) el.focus({ preventScroll: true });
+}
 const fmtDate = iso => { const d = new Date(iso); return isNaN(d) ? "" : String(d.getDate()).padStart(2, "0") + "." + String(d.getMonth() + 1).padStart(2, "0") + "." + d.getFullYear(); };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const md = s => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
@@ -957,8 +1014,11 @@ const relDate = iso => {
 const setCur = s => { cur = s; try { localStorage.setItem(LS_CUR, s); } catch (e) {} };
 const strengthOf = dr => dr >= 60 ? 3 : dr >= 30 ? 2 : 1;
 const getPin = () => { try { return localStorage.getItem(PIN_KEY) || ""; } catch (e) { return ""; } };
+const normPin = v => String(v || "").normalize("NFKC").replace(/[\u0660-\u0669]/g, c => String(c.charCodeAt(0) - 0x660)).replace(/[\u06F0-\u06F9]/g, c => String(c.charCodeAt(0) - 0x6F0)).trim();
+const pinHeader = () => encodeURIComponent(normPin(getPin()));
+const serverPin = () => !!((srv && srv.pin) || (srvMarks && srvMarks.pin));
 const PIN_KEY = "karinex-tracker-pin";
-const LS = "karinex-si24-v2", LS_OLD = "karinex-si24-done", LS_CUR = "karinex-si24-cur", LSC = "karinex-comps-v1";
+const LS = "karinex-si24-v2", LS_OLD = "karinex-si24-done", LS_CUR = "karinex-si24-cur", LSC = "karinex-comps-v1", LSDB = "karinex-db-cache-v1";
 
 function normDomain(raw) {
   let s = String(raw || "").trim().toLowerCase();
@@ -1082,6 +1142,9 @@ function setLang(l) {
   document.querySelectorAll("[data-t]").forEach(el => el.textContent = t(el.dataset.t));
   $("#q").placeholder = t("ph");
   $("#cIn").placeholder = t("cmPh");
+  $("#sIn").placeholder = t("shopPh");
+  $("#helpBtn").setAttribute("aria-label", t("helpBtn"));
+  document.querySelector(".tabs").setAttribute("aria-label", t("listsTitle"));
   document.querySelectorAll("[data-close], #cdlgX").forEach(b => b.setAttribute("aria-label", t("close")));
   $("#searchX").setAttribute("aria-label", t("searchClose"));
   $("#searchBtn").setAttribute("aria-label", t("search"));
@@ -1100,7 +1163,7 @@ function setLang(l) {
 function renderStores() {
   const sel = $("#shopSel");
   const list = stores.includes(cur) ? stores : stores.concat(cur);   // while loading, the saved shop may not be in the default list yet
-  sel.innerHTML = list.map(s => { const n = ticksOf(s); return `<option value="${esc(s)}">${esc(s)}${stores.length > 1 && n ? ` (✓ ${NF.format(n)})` : ""}</option>`; }).join("");
+  sel.innerHTML = list.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join("");
   sel.value = cur;
   sel.disabled = mode === "ro" && stores.length < 2;
   const av = $("#shopAv"); av.style.setProperty("--c", color(cur)); av.textContent = cur.charAt(0).toUpperCase();
@@ -1112,10 +1175,10 @@ function renderComps() {
   const busy = pulling && !COMPS.some(c => c.d === pulling.d)
     ? `<button type="button" class="cchip" data-open="1"><span class="spin" aria-hidden="true"></span><bdi dir="ltr">${esc(pulling.d)}</bdi></button>` : "";
   $("#comps").innerHTML =
-    `<button type="button" class="cchip all" data-comp="" aria-pressed="${!comp}">${esc(t("allComps"))} <span class="n">${NF.format(all)}</span></button>` +
+    `<button type="button" class="cchip all" data-comp="" data-k="chip:" aria-pressed="${!comp}">${esc(t("allComps"))} <span class="n">${NF.format(all)}</span></button>` +
     COMPS.map(c => {
       const spinning = c.loading || (pulling && pulling.d === c.d);
-      return `<button type="button" class="cchip" data-comp="${esc(c.d)}" aria-pressed="${comp === c.d}" title="${esc(t("compChipT"))}">${spinning ? '<span class="spin" aria-hidden="true"></span>' : favicon(c.d)}<bdi dir="ltr">${esc(c.d)}</bdi> <span class="n">${c.loading ? "…" : NF.format(m.get(c.d) || 0)}</span></button>`;
+      return `<button type="button" class="cchip" data-comp="${esc(c.d)}" data-k="chip:${esc(c.d)}" aria-pressed="${comp === c.d}" title="${esc(t("compChipT"))}">${spinning ? '<span class="spin" aria-hidden="true"></span>' : favicon(c.d)}<bdi dir="ltr">${esc(c.d)}</bdi> <span class="n">${c.loading ? "…" : NF.format(m.get(c.d) || 0)}</span></button>`;
     }).join("") + busy;
 }
 
@@ -1127,7 +1190,7 @@ function renderSummary() {
     if (isDone(x.d)) { n++; if (x.dr >= 30) h++; }
   }
   $("#pDone").textContent = NF.format(n);
-  $("#pOf").textContent = t("pOf", { n: NF.format(target) });
+  $("#pOf").textContent = t("pOf", { x: pl("sites", target) });
   $("#pBar").style.width = (target ? n / target * 100 : 0) + "%";
   $("#pMini").textContent = t("pMini", { h: NF.format(h), H: NF.format(H), r: NF.format(target - n) });
 }
@@ -1139,6 +1202,7 @@ function renderSave() {
   else if (pending.size || storeBusy) { s = "busy"; txt = t("saving"); }
   else if (mode === "local") { s = "local"; txt = t("local"); }
   else if (mode === "ro") { s = "ro"; txt = t("ro"); }
+  else if (mode === "offline") { s = "busy"; txt = t("offlineS"); }
   el.dataset.s = s; $("#saveTxt").textContent = txt;
   if (s === "local") el.setAttribute("aria-label", t("localA")); else el.removeAttribute("aria-label");
   el.tabIndex = s === "local" ? 0 : -1;
@@ -1148,7 +1212,7 @@ function renderSave() {
 let announceTimer = null;
 function announce() {
   clearTimeout(announceTimer);
-  announceTimer = setTimeout(() => { const n = listRows().length; $("#srLive").textContent = t("liveN", { n: NF.format(n) }); }, 500);
+  announceTimer = setTimeout(() => { const n = listRows().length; $("#srLive").textContent = t("liveN", { x: pl("sites", n) }); }, 500);
 }
 
 function renderToolbar() {
@@ -1157,11 +1221,11 @@ function renderToolbar() {
   if (special) {
     seg.hidden = true; $("#filterBtn").hidden = true; bb.hidden = false;
     const note = special === "have" ? fillH("haveNote", { s: bdi(cur) }) : esc(t("spamNote", { n: NF.format(c.spam) }));
-    bb.innerHTML = `<button type="button" class="btn" id="backBtn">${lang === "ar" ? "→" : "←"} ${esc(t("back"))}</button><p class="note">${note}</p>`;
+    bb.innerHTML = `<button type="button" class="btn" id="backBtn" data-k="back">${lang === "ar" ? "→" : "←"} ${esc(t("back"))}</button><p class="note">${note}</p>`;
   } else {
     seg.hidden = false; $("#filterBtn").hidden = false; bb.hidden = true;
     seg.innerHTML = [["open", "vOpen"], ["done", "vDone"], ["all", "vAll"]].map(([k, l]) =>
-      `<button type="button" data-view="${k}" aria-pressed="${view === k}">${esc(t(l))}<span class="n">${NF.format(c[k])}</span></button>`).join("");
+      `<button type="button" data-view="${k}" data-k="view:${k}" aria-pressed="${view === k}">${esc(t(l))}<span class="n">${NF.format(c[k])}</span></button>`).join("");
   }
   const rc = refineCount(), b = $("#fBadge");
   b.hidden = !rc; b.textContent = rc;
@@ -1172,7 +1236,7 @@ function renderToolbar() {
     if (flags.nw) toks.push(["nw", t("fNew")]);
     if (flags.multi) toks.push(["multi", t("fMulti")]);
   }
-  $("#tokens").innerHTML = toks.map(([k, l]) => `<button type="button" class="token" data-untok="${k}" aria-label="${esc(t("tokRemoveA", { f: l }))}">${esc(l)} ${I.X}</button>`).join("");
+  $("#tokens").innerHTML = toks.map(([k, l]) => `<button type="button" class="token" data-untok="${k}" data-k="tok:${k}" aria-label="${esc(t("tokRemoveA", { f: l }))}">${esc(l)} ${I.X}</button>`).join("");
 }
 
 function listRows() { const qq = q.trim().toLowerCase(); return E.filter(x => pass(x) && (!qq || x.d.includes(qq))).sort(SORTS[sort] || SORTS.dr); }
@@ -1190,17 +1254,17 @@ const skeleton = () => `<ul class="list" aria-hidden="true">${Array.from({ lengt
 function rowHTML(x) {
   const url = urlOf(x), have = haveFor(x), on = isDone(x.d);
   const sv = strengthOf(x.dr), dr = NF.format(Math.round(x.dr));
-  const dis = mode === "loading" || mode === "ro" || pending.has(x.d) ? " disabled" : "";
+  const dis = mode === "loading" || mode === "ro" || mode === "offline" || pending.has(x.d) ? ' aria-disabled="true"' : "";
   const ck = have
     ? `<span class="ck have" title="${esc(t("haveA", { s: cur }))}"><span></span><span class="sr">${esc(t("haveA", { s: cur }))}</span></span>`
-    : `<button type="button" class="ck" role="checkbox" aria-checked="${on}" data-d="${esc(x.d)}" aria-label="${esc(t("mark", { d: x.d, s: cur }))}"${dis}><span>${CHECK}</span></button>`;
+    : `<button type="button" class="ck" role="checkbox" aria-checked="${on}" data-d="${esc(x.d)}" data-k="ck:${esc(x.d)}" aria-label="${esc(t("mark", { d: x.d, s: cur }))}"${dis}><span>${CHECK}</span></button>`;
   const m = marksOf(x.d);
   const order = comp ? [comp].concat(x.cs.filter(c => c !== comp)) : x.cs;
   const meta = [
     `<span class="str s${sv}">${esc(t("s" + sv))} <b><bdi dir="ltr">${dr}</bdi></b></span>`,
-    x.tr > 0 ? `<span>${esc(t("visitsC", { n: NFC.format(x.tr) }))}</span>` : "",
-    x.df === 1 ? `<span class="dfok opt">${esc(t("dfShort"))}</span>` : "",
-    order.length ? `<span class="opt">${fillH("mentions", { c: bdi(shortName(order[0])) })}${order.length > 1 ? ` <bdi dir="ltr">+${order.length - 1}</bdi>` : ""}</span>` : "",
+    x.tr > 0 ? `<span>${esc(t("visitsC", { x: pl("visits", x.tr >= 1000 ? 1000 : x.tr, NFC.format(x.tr)) }))}</span>` : "",
+    x.df === 1 ? `<span class="dfok m-hide">${esc(t("dfShort"))}</span>` : "",
+    order.length ? `<span class="m-hide">${fillH("mentions", { c: bdi(shortName(order[0])) })}${order.length > 1 ? ` <bdi dir="ltr">+${order.length - 1}</bdi>` : ""}</span>` : "",
     ...stores.filter(s => m[s]).map(s => `<span class="doneby" style="--c:${color(s)}">${esc(t("doneOn", { s: shortName(s), date: fmtDate(m[s]) }))}</span>`),
   ].filter(Boolean).join("");
   return `<li class="row${on ? " is-done" : ""}" data-row="${esc(x.d)}" style="--c:${color(cur)}">
@@ -1209,7 +1273,7 @@ function rowHTML(x) {
       <span class="rdom"><bdi dir="ltr">${esc(x.d)}</bdi>${x.nw ? `<span class="nw">${esc(t("newPill"))}</span>` : ""}</span>
       <span class="rmeta">${meta}</span><span class="sr">${esc(t("detailsHint"))}</span>
     </button>
-    <a class="open" href="${esc(url)}" target="_blank" rel="noopener" aria-label="${esc(t("openA", { d: x.d }))}">${I.OPEN}<span class="t">${esc(t("open"))}</span></a>
+    <a class="open" href="${esc(url)}" target="_blank" rel="noopener" data-k="open:${esc(x.d)}" aria-label="${esc(t("openA", { d: x.d }))}">${I.OPEN}<span class="t">${esc(t("open"))}</span></a>
   </li>`;
 }
 
@@ -1217,11 +1281,12 @@ let moreObs = null, lastRows = [];
 function renderList(keep) {
   if (!keep) shown = PAGE;
   const v = $("#view");
-  const focusD = document.activeElement && document.activeElement.closest && document.activeElement.closest(".ck[data-d]") ? document.activeElement.dataset.d : null;
+  const focusK = activeKey();
   const qq = q.trim();
   const compLoading = comp && (COMPS.find(c => c.d === comp) || {}).loading || (cmode === "loading" && comp && !COMPS.some(c => c.d === comp));
   const anyLoading = COMPS.some(c => c.loading);
   const note = anyLoading && !compLoading ? `<div class="hint" style="display:flex;gap:8px;align-items:center;margin:0 0 8px"><span class="spin" aria-hidden="true"></span>${esc(t("loadingRows"))}</div>` : "";
+  if (compLoading && (rowsErr.get(comp) || 0) >= 2) { v.innerHTML = `<div class="empty-state"><span class="ic neutral">${I.ALERT}</span><h3>${fillH("rowsErr", { d: bdi(comp) })}</h3><button type="button" class="btn pri" data-rowsretry="${esc(comp)}" data-k="rowsretry">${esc(t("rowsRetry"))}</button></div>`; lastRows = []; return; }
   if (compLoading) { v.innerHTML = skeleton(); lastRows = []; return; }
   if (!COMPS.length && cmode !== "loading") { v.innerHTML = emptyHTML("comps"); lastRows = []; return; }
   const rows = listRows();
@@ -1240,7 +1305,7 @@ function renderList(keep) {
     v.innerHTML = note + `<ul class="list">${lim.map(rowHTML).join("")}</ul>` +
       (rows.length > lim.length ? `<button type="button" class="more-btn" id="moreBtn">${esc(t("more", { n: NF.format(rows.length - lim.length) }))}</button>` : "");
   }
-  if (focusD) { const b = v.querySelector(`.ck[data-d="${CSS.escape(focusD)}"]`); if (b) b.focus({ preventScroll: true }); }
+  restoreKey(focusK);
   const mb = document.getElementById("moreBtn");
   if (moreObs) moreObs.disconnect();
   if (mb && "IntersectionObserver" in window) {
@@ -1258,14 +1323,16 @@ function renderNext() {
   const sv = strengthOf(x.dr), order = comp ? [comp].concat(x.cs.filter(c => c !== comp)) : x.cs;
   box.innerHTML = `<span class="eyebrow" id="nextT">${I.SPARK}${fillH("nextT", { s: bdi(cur) })}</span>
     <div class="ndom">${favicon(x.d)}<bdi dir="ltr">${esc(x.d)}</bdi></div>
-    <div class="nmeta"><span class="str s${sv}">${esc(t("s" + sv))} <b><bdi dir="ltr">${NF.format(Math.round(x.dr))}</bdi></b></span>${x.tr > 0 ? `<span>${esc(t("visitsC", { n: NFC.format(x.tr) }))}</span>` : ""}${order.length ? `<span>${fillH("mentions", { c: bdi(shortName(order[0])) })}</span>` : ""}</div>
-    <div class="acts"><a class="btn pri ext" href="${esc(urlOf(x))}" target="_blank" rel="noopener">${esc(t("nextOpen"))} ${I.OPEN}</a>
-      <button type="button" class="btn" data-nextdone="${esc(x.d)}"${pending.has(x.d) || mode === "loading" ? " disabled" : ""}>${esc(t("nextDone"))}</button>
-      <button type="button" class="btn ghost" data-nextskip="${esc(x.d)}">${esc(t("nextSkip"))}</button></div>`;
+    <div class="nmeta"><span class="str s${sv}">${esc(t("s" + sv))} <b><bdi dir="ltr">${NF.format(Math.round(x.dr))}</bdi></b></span>${x.tr > 0 ? `<span>${esc(t("visitsC", { x: pl("visits", x.tr >= 1000 ? 1000 : x.tr, NFC.format(x.tr)) }))}</span>` : ""}${order.length ? `<span>${fillH("mentions", { c: bdi(shortName(order[0])) })}</span>` : ""}</div>
+    <div class="acts"><a class="btn pri ext" href="${esc(urlOf(x))}" target="_blank" rel="noopener" data-k="next:open">${esc(t("nextOpen"))} ${I.OPEN}</a>
+      <button type="button" class="btn" data-nextdone="${esc(x.d)}" data-k="next:done"${pending.has(x.d) || mode === "loading" || mode === "offline" ? ' aria-disabled="true"' : ""}>${esc(t("nextDone"))}</button>
+      <button type="button" class="btn ghost" data-nextskip="${esc(x.d)}" data-k="next:skip">${esc(t("nextSkip"))}</button></div>`;
 }
 
 function renderAll() {
+  const k = activeKey();
   renderStores(); renderComps(); renderSummary(); renderToolbar(); renderList(true); renderNext(); renderSave(); renderSetup();
+  restoreKey(k);
 }
 
 /* ================= notice (real errors only) ================= */
@@ -1278,9 +1345,18 @@ function showErr(msg) {
 const hideErr = () => { $("#notice").hidden = true; };
 
 /* ================= toast (10 s, pausable, one pending undo) ================= */
-let toastTimer = null, undoFn = null, toastLeft = 0, toastStart = 0, toastPaused = false;
-function reparentToast() { const host = topDialog() || document.body, el = $("#toast"); if (el.parentNode !== host) host.appendChild(el); }
-function hideToast() { clearTimeout(toastTimer); $("#toast").classList.remove("show"); undoFn = null; }
+let toastTimer = null, undoFn = null, toastUndo = false, toastLeft = 0, toastStart = 0, toastPaused = false;
+function reparentToast() {
+  const dlg = topDialog(), host = dlg || document.body, el = $("#toast");
+  if (el.parentNode !== host) host.appendChild(el);
+  el.style.bottom = "";
+  const f = dlg && dlg.querySelector(".sheet-f");
+  if (f && f.offsetHeight) {   // layout box, not the (animated) visual one
+    const footerTop = dlg.offsetTop + dlg.offsetHeight - f.offsetHeight;
+    el.style.bottom = Math.max(16, innerHeight - footerTop + 10) + "px";
+  }
+}
+function hideToast() { clearTimeout(toastTimer); $("#toast").classList.remove("show"); undoFn = null; toastUndo = false; }
 function toast(html, fn, label) {
   reparentToast();
   const el = $("#toast");
@@ -1288,7 +1364,7 @@ function toast(html, fn, label) {
   const b = $("#undoBtn");
   b.textContent = label || t("undo");
   b.hidden = !fn;
-  undoFn = fn;
+  undoFn = fn; toastUndo = !!fn && !label;
   const ms = fn ? 10000 : 2600;
   const bar = $("#toastBar");
   bar.style.animation = "none"; void bar.offsetWidth;
@@ -1318,6 +1394,7 @@ function openSheet(id, retKey) {
   if (retKey) d.dataset.ret = retKey;
   if (!d.open) d.showModal();
   reparentToast();
+  setTimeout(() => { if ($("#toast").classList.contains("show")) reparentToast(); }, 320);
 }
 const closeSheet = id => { const d = document.getElementById(id); if (d.open) d.close(); };
 
@@ -1350,57 +1427,74 @@ function saveLocal() {
     const o = { stores, removed: removedStores, done: Object.fromEntries(done) };
     if (prev.migrated) o.migrated = prev.migrated;
     localStorage.setItem(LS, JSON.stringify(o));
-  } catch (e) {}
+    return true;
+  } catch (e) { return false; }
 }
+// another tab of this browser changed the local data: take it over (prevents one tab overwriting the other)
+window.addEventListener("storage", e => {
+  if (e.key === LS && mode === "local") { loadLocal(); renderAll(); renderLists(); }
+  if (e.key === LSC && cmode === "local" && !pulling && !cBusy) { rowsCache.clear(); loadLocalComps(); rebuild(); renderAll(); renderLists(); }
+});
+const freshLocalComps = () => { if (cmode === "local") { rowsCache.clear(); loadLocalComps(); } };
 function toLocal() { if (mode !== "loading") return; mode = "local"; loadLocal(); renderAll(); renderLists(); }
 
 async function api(body) {
   let r;
-  try { r = await fetch("/api/marks", { method: "POST", headers: { "Content-Type": "application/json", "X-Tracker-Pin": getPin() }, body: JSON.stringify(body) }); }
+  try { r = await fetch("/api/marks", { method: "POST", headers: { "Content-Type": "application/json", "X-Tracker-Pin": pinHeader() }, body: JSON.stringify(body) }); }
   catch (e) { throw { code: "net" }; }
   let j = {};
   try { j = await r.json(); } catch (e) {}
   if (r.status === 401) throw { code: "pin" };
+  if (r.status === 429 && j.error === "pinlock") throw { code: "pinlock" };
   if (!r.ok) throw { code: j.error || "http", status: r.status };
   return j;
 }
 
-async function setMarks(d, after) {
+const putMarks = (d, m) => { if (Object.keys(m).length) done.set(d, m); else done.delete(d); };
+// one tick for one shop; the server merges it with the ticks of the other shops
+async function setMark(d, store, at) {
+  if (mode === "local") loadLocal();
   const before = Object.assign({}, marksOf(d));
-  if (Object.keys(after).length) done.set(d, after); else done.delete(d);
-  if (mode === "local") { saveLocal(); renderAll(); return true; }
-  pending.add(d); renderAll();
-  let ok = true;
-  try { await api({ domain: d, marks: after }); }
-  catch (e) {
-    ok = false;
-    if (Object.keys(before).length) done.set(d, before); else done.delete(d);
-    if (e && e.code === "pin") askPin(() => setMarks(d, after)); else showErr(t("errSave"));
+  const after = Object.assign({}, before);
+  if (at) after[store] = at; else delete after[store];
+  putMarks(d, after);
+  const rollback = () => { const now = Object.assign({}, marksOf(d)); if (before[store]) now[store] = before[store]; else delete now[store]; putMarks(d, now); };
+  if (mode === "local") {
+    if (!saveLocal()) { rollback(); renderAll(); showErr(t("lsFullTick")); return false; }
+    renderAll(); return true;
   }
-  pending.delete(d); renderAll();
+  opGen++; pending.add(d); renderAll();
+  let ok = true;
+  try {
+    const j = await api({ domain: d, store, at: at || null });
+    if (j && j.marks && typeof j.marks === "object") putMarks(d, j.marks);
+  } catch (e) {
+    ok = false; rollback();
+    if (e && e.code === "pin") askPin(() => setMark(d, store, at));
+    else showErr(t(e && e.code === "pinlock" ? "pinlock" : "errSave"));
+  }
+  pending.delete(d); renderAll(); renderDetails();
   return ok;
 }
 
 async function toggle(d) {
-  if (mode === "loading" || mode === "ro" || pending.has(d)) return;
+  if (mode === "loading" || mode === "ro" || mode === "offline" || pending.has(d)) return;
   const store = cur;
   const before = Object.assign({}, marksOf(d));
-  const after = Object.assign({}, before);
-  const adding = !after[store];
-  if (adding) after[store] = new Date().toISOString(); else delete after[store];
+  const adding = !before[store];
   if (adding && view === "open") justDone.add(d);
-  const ok = await setMarks(d, after);
+  const ok = await setMark(d, store, adding ? new Date().toISOString() : null);
   if (!ok) return;
   if (adding) { const b = document.querySelector(`.ck[data-d="${CSS.escape(d)}"]`); if (b) { b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop"); } }
   toast(fillH(adding ? "tOn" : "tOff", { d: bdi(d), s: bdi(store) }), async () => {
-    const now = Object.assign({}, marksOf(d));
-    if (before[store]) now[store] = before[store]; else delete now[store];
-    if (await setMarks(d, now)) toast(esc(t("tUndone")), null);
+    if (await setMark(d, store, before[store] || null)) toast(esc(t("tUndone")), null);
   });
 }
 
 /* ================= shops: one mutation path ================= */
 async function storeOp(op, d, o = {}) {
+  if (mode === "offline") { showErr(t("offline")); return false; }
+  if (mode === "local") loadLocal();
   const prev = { stores: stores.slice(), removed: removedStores.slice(), cur };
   if (op === "remove") {
     const i = stores.indexOf(d); if (i < 0) return true;
@@ -1418,8 +1512,11 @@ async function storeOp(op, d, o = {}) {
   }
   if (!stores.includes(cur)) setCur(stores[0]);
   clearJust();
-  if (mode !== "db") { saveLocal(); renderAll(); renderLists(); return true; }
-  storeBusy++; renderAll(); renderLists();
+  if (mode !== "db") {
+    if (!saveLocal()) { stores = prev.stores; removedStores = prev.removed; setCur(prev.cur); showErr(t("lsFullTick")); }
+    renderAll(); renderLists(); return true;
+  }
+  opGen++; storeBusy++; renderAll(); renderLists();
   try {
     const j = await api({ storeOp: op, domain: d, seed: prev.stores, index: o.index });
     if (Array.isArray(j.storeList) && j.storeList.length) stores = j.storeList.slice();
@@ -1428,8 +1525,8 @@ async function storeOp(op, d, o = {}) {
     return true;
   } catch (e) {
     stores = prev.stores; removedStores = prev.removed; setCur(prev.cur);
-    if (e && e.code === "pin") askPin(() => storeOp(op, d, o));
-    else showErr(t(e && e.code === "last" ? "errLast" : e && e.code === "max" ? "errMax" : "errSave"));
+    if (e && e.code === "pin") { if (o.onPin) o.onPin(); else askPin(() => storeOp(op, d, o)); }
+    else showErr(t(e && e.code === "last" ? "errLast" : e && e.code === "max" ? "errMax" : e && e.code === "pinlock" ? "pinlock" : "errSave"));
     return false;
   } finally { storeBusy = Math.max(0, storeBusy - 1); renderAll(); renderLists(); }
 }
@@ -1449,9 +1546,10 @@ async function removeShop(d) {
   if (!(await storeOp("remove", d))) return false;
   let msg = fillH(n ? "tShopDel" : "tShopDel0", { d: bdi(d), n: NF.format(n) });
   if (wasCur) msg += " " + fillH("tShopDelCur", { s: bdi(cur) });
-  toast(msg, () => storeOp("restore", d, { index: i }));
+  toast(msg, async () => { if ((await storeOp("restore", d, { index: i })) && wasCur) { setCur(d); clearJust(); renderAll(); renderLists(); } });
   return true;
 }
+const shopBackToast = d => { const n = ticksOf(d); toast(n ? fillH("tShopBack", { d: bdi(d), x: pl("ticks", n) }) : fillH("tShopAdded", { d: bdi(d) }), () => { setCur(d); clearJust(); renderAll(); renderLists(); }, t("useNow")); };
 async function addShop(raw) {
   const d = normDomain(raw);
   if (!d || d.length > 60) return shopMsg("err", esc(t("badStore")));
@@ -1462,22 +1560,41 @@ async function addShop(raw) {
   if (!(await storeOp(back ? "restore" : "add", d))) return;
   $("#sIn").value = ""; $("#sDet").innerHTML = ""; renderLists();
   const added = $("#shopList").querySelector(`[data-item="${CSS.escape(d)}"]`); if (added) added.classList.add("flash");
-  toast(fillH(back ? "tShopBack" : "tShopAdded", { d: bdi(d), n: NF.format(ticksOf(d)) }), () => { setCur(d); clearJust(); renderAll(); renderLists(); }, t("useNow"));
+  shopBackToast(d);
 }
-async function moveShopToComp(d, o = {}) {
-  const i = stores.indexOf(d);
+// shop → competitor: the shop stays in "my shops" until the competitor really exists, then it is moved
+function moveShopToComp(d, o = {}) {
+  setTab("comps"); cErr = ""; $("#cIn").value = d; $("#cDet").innerHTML = "";
+  if (o.csv) { cs = { k: "csv", f: o.csv.f, rows: o.csv.rows, d, fromShop: d }; renderLists(); const g = document.getElementById("csvGo"); if (g) g.focus(); }
+  else { cs = { k: "idle" }; checkComp(d, { fromShop: true }); }
+}
+async function finishMove(d) {
+  const i = stores.indexOf(d), wasCur = cur === d;
+  if (i < 0) return;
   if (!(await storeOp("remove", d))) return;
-  setTab("comps"); cErr = ""; $("#cIn").value = d;
-  toast(fillH("tMovedToComp", { d: bdi(d) }), async () => { await storeOp("restore", d, { index: i }); cs = { k: "idle" }; $("#cIn").value = ""; setTab("shops"); renderLists(); });
-  if (o.csv) { cs = { k: "csv", f: o.csv.f, rows: o.csv.rows, d }; renderLists(); const g = document.getElementById("csvGo"); if (g) g.focus(); }
-  else { cs = { k: "idle" }; checkComp(d); }
+  toast(fillH("tMovedToComp", { d: bdi(d) }), async () => {
+    if (!(await storeOp("restore", d, { index: i }))) return;
+    if (wasCur) setCur(d);
+    await removeComp(d, { quiet: true });
+    renderAll(); renderLists();
+  });
 }
 async function moveCompToShop(d) {
-  const restore = await removeComp(d, { quiet: true });
+  if (mode === "db" && serverPin() && !getPin()) return askPin(() => moveCompToShop(d));
+  const again = () => askPin(() => moveCompToShop(d));
+  const wasFiltered = comp === d;
+  const restore = await removeComp(d, { quiet: true, onPin: again });
   if (!restore) return;
-  if (!(await storeOp("add", d))) { await restore(true); return; }
+  if (!(await storeOp("add", d, { onPin: async () => { await restore(true); again(); } }))) { await restore(true); return; }
   setTab("shops"); $("#sIn").value = ""; $("#sDet").innerHTML = ""; renderLists();
-  toast(fillH("tMovedToShop", { d: bdi(d) }), async () => { await storeOp("remove", d); await restore(true); setTab("comps"); renderLists(); });
+  focusSel(`[data-sdel="${CSS.escape(d)}"]`);
+  toast(fillH("tMovedToShop", { d: bdi(d) }), async () => {
+    if (!(await storeOp("remove", d))) return;
+    removedStores = removedStores.filter(r => r.d !== d);
+    await restore(true);
+    if (wasFiltered) { comp = d; try { localStorage.setItem("karinex-comp2", d); } catch (e) {} }
+    setTab("comps"); renderAll(); renderLists();
+  });
 }
 
 /* ================= competitors: storage ================= */
@@ -1502,49 +1619,61 @@ function saveLocalComps() {
 }
 async function capi(body) {
   let r;
-  try { r = await fetch("/api/competitors", { method: "POST", headers: { "Content-Type": "application/json", "X-Tracker-Pin": getPin() }, body: JSON.stringify(body) }); }
+  try { r = await fetch("/api/competitors", { method: "POST", headers: { "Content-Type": "application/json", "X-Tracker-Pin": pinHeader() }, body: JSON.stringify(body) }); }
   catch (e) { throw { code: "net" }; }
   let j = {};
   try { j = await r.json(); } catch (e) {}
   if (r.status === 401) throw { code: "pin" };
+  if (r.status === 429 && j.error === "pinlock") throw { code: "pinlock" };
   if (!r.ok) throw { code: j.error || (r.status >= 500 ? "net" : "http"), status: j.status || r.status, max: j.max };
   return j;
 }
 async function fetchRows(m) {
   try {
     const r = await fetch(`/api/competitors?d=${encodeURIComponent(m.d)}&v=${encodeURIComponent(m.at)}`);
-    if (!r.ok) return;
+    if (!r.ok) throw 0;
     const j = await r.json();
-    if (Array.isArray(j.rows)) rowsCache.set(m.d, { at: j.at, rows: j.rows });
-  } catch (e) {}
+    if (!Array.isArray(j.rows)) throw 0;
+    rowsCache.set(m.d, { at: j.at, rows: j.rows });
+    rowsErr.delete(m.d);
+    return true;
+  } catch (e) { rowsErr.set(m.d, (rowsErr.get(m.d) || 0) + 1); return false; }
 }
+const missingRows = () => remote.list.filter(m => { const rc = rowsCache.get(m.d); return !rc || rc.at !== m.at; });
 function applyRemote(j) {
   remote = { list: Array.isArray(j.list) ? j.list : [], hidden: Array.isArray(j.hidden) ? j.hidden : [], over: j.over || {}, own: j.own || {}, trash: Array.isArray(j.trash) ? j.trash : [] };
   for (const d of [...rowsCache.keys()]) if (!remote.list.some(m => m.d === d)) rowsCache.delete(d);
 }
-async function migrateLocalComps(j) {   // competitors pulled/imported while shared storage was off
+async function migrateLocalComps(j) {   // competitors pulled/imported while shared storage was off (stops at the first PIN error)
   let o; try { o = JSON.parse(localStorage.getItem(LSC) || "null"); } catch (e) {}
   if (!o || o.migrated) return;
   const have = new Set((j.list || []).map(m => m.d));
   for (const m of o.list || []) {
     const rc = o.rows && o.rows[m.d];
     if (!rc || have.has(m.d)) continue;
-    try { await capi({ action: "import", meta: m, rows: rc.rows }); } catch (e) { if (e && e.code === "limit") break; if (e && e.code === "pin") throw e; }
+    try { await capi({ action: "import", meta: m, rows: rc.rows }); } catch (e) { if (e && e.code === "limit") break; if (e && (e.code === "pin" || e.code === "pinlock")) throw e; }
   }
-  for (const d of o.hidden || []) if (!(j.hidden || []).includes(d) && DATA.comps.some(c => c.n === d)) { try { await capi({ action: "remove", domain: d }); } catch (e) {} }
-  for (const [d, v] of Object.entries(o.over || {})) if (!(d in (j.over || {}))) { try { await capi({ action: "spam", domain: d, value: v }); } catch (e) {} }
+  for (const d of o.hidden || []) if (!(j.hidden || []).includes(d) && DATA.comps.some(c => c.n === d)) { try { await capi({ action: "remove", domain: d }); } catch (e) { if (e && e.code === "pin") throw e; } }
+  for (const [d, v] of Object.entries(o.over || {})) if (!(d in (j.over || {}))) { try { await capi({ action: "spam", domain: d, value: v }); } catch (e) { if (e && e.code === "pin") throw e; } }
   o.migrated = new Date().toISOString();
   try { localStorage.setItem(LSC, JSON.stringify(o)); } catch (e) {}
 }
+let compRetry = null;
 async function loadComps(first) {
   let j;
+  const g = compGen;
   try {
     const r = await fetch("/api/competitors", { cache: "no-store" });
-    if (!r.ok) throw 0;
+    if (!r.ok) throw r.status;
     j = await r.json();
     if (typeof j !== "object" || !j) throw 0;
   } catch (e) {
-    if (first) { srv = null; cmode = "local"; loadLocalComps(); rebuild(); renderAll(); renderLists(); }
+    if (cmode === "loading") {
+      let used = false;
+      try { used = !!localStorage.getItem(LSDB) || !!(JSON.parse(localStorage.getItem(LSC) || "null") || {}).migrated; } catch (er) {}
+      if (used && e !== 404) { clearTimeout(compRetry); compRetry = setTimeout(() => loadComps(true), 8000); return; }   // sync was on before: wait for it instead of showing stale local data
+      if (first) { srv = null; cmode = "local"; loadLocalComps(); rebuild(); renderAll(); renderLists(); }
+    }
     return;
   }
   srv = { ahrefs: !!j.ahrefs, pin: !!j.pin, maxRows: j.maxRows || 20000, cost: j.cost || { row: 5, traffic: 10 }, hints: j.hints || {} };
@@ -1554,17 +1683,28 @@ async function loadComps(first) {
     return;
   }
   if (cmode !== "db" && !pulling && !cBusy) {
-    try { cBusy++; await migrateLocalComps(j); } catch (e) { if (e && e.code === "pin") askPin(() => loadComps(false)); } finally { cBusy--; }
+    let pinStop = false;
+    try { cBusy++; await migrateLocalComps(j); }
+    catch (e) { if (e && e.code === "pin") { pinStop = true; askPin(() => loadComps(false)); } }
+    finally { cBusy--; }
+    if (pinStop) {   // keep local data until the PIN is known, so the retry migrates again
+      if (cmode === "loading") { cmode = "local"; loadLocalComps(); rebuild(); renderAll(); renderLists(); }
+      return;
+    }
     try { const r2 = await fetch("/api/competitors", { cache: "no-store" }); if (r2.ok) j = await r2.json(); } catch (e) {}
   }
   const sig = JSON.stringify([j.list, j.hidden, j.over, j.trash, j.own && Object.entries(j.own).map(([s, v]) => [s, v && v.at])]);
-  if (!first && sig === compSig && cmode === "db") { renderSetup(); return; }
-  if (pulling || cBusy) return;            // don't clobber an action in flight; the next poll picks it up
+  if (!first && sig === compSig && cmode === "db") {
+    const need = missingRows();
+    if (need.length && !pulling && !cBusy) { await Promise.all(need.map(fetchRows)); rebuild(); renderAll(); renderLists(); }
+    renderSetup(); return;
+  }
+  if (pulling || cBusy || (!first && g !== compGen)) return;   // an action ran meanwhile; the next poll picks it up
   compSig = sig;
   cmode = "db";
   applyRemote(j);
   rebuild(); renderAll(); renderLists();
-  const need = remote.list.filter(m => { const rc = rowsCache.get(m.d); return !rc || rc.at !== m.at; });
+  const need = missingRows();
   if (need.length) {
     await Promise.all(need.map(fetchRows));
     rebuild(); renderAll(); renderLists();
@@ -1607,22 +1747,23 @@ function errStage(e, d, retry, prev) {
   return { k: "error", d, msg, retry, auth: e && e.code === "ahrefs_auth" };
 }
 
-async function checkComp(raw) {
+async function checkComp(raw, o = {}) {
   const d = normDomain(raw);
-  if (!d) { cErr = t("badComp") || t("badStore"); renderMgr(); $("#cIn").focus(); return; }
+  if (!d) { cErr = t("badComp"); renderMgr(); $("#cIn").focus(); return; }
   cErr = "";
   $("#cIn").value = d; $("#cDet").innerHTML = "";
-  if (stores.includes(d)) { cs = { k: "isShop", d }; renderMgr(); return; }
-  if (!srv || !srv.ahrefs) { cs = { k: "nokey", d }; renderMgr(); return; }
-  cs = { k: "checking", d }; renderMgr();
+  const fromShop = o.fromShop && stores.includes(d) ? d : "";
+  if (stores.includes(d) && !fromShop) { cs = { k: "isShop", d }; renderMgr(); return; }
+  if (!srv || !srv.ahrefs) { cs = { k: "nokey", d, fromShop }; renderMgr(); return; }
+  cs = { k: "checking", d, fromShop }; renderMgr();
   try {
     const j = await capi({ action: "preview", domain: d });
     if (cs.k !== "checking" || cs.d !== d) return;
     if (typeof j.left === "number") unitsLeft = j.left;
-    cs = { k: "preview", d, dr: j.dr, rd: j.rd, bl: j.bl, left: j.left, lim: 0, traffic: true };
+    cs = { k: "preview", d, dr: j.dr, rd: j.rd, bl: j.bl, left: j.left, lim: 0, traffic: true, fromShop };
   } catch (e) {
     if (cs.k !== "checking" || cs.d !== d) return;
-    cs = errStage(e, d, () => checkComp(d), { k: "idle" });
+    cs = errStage(e, d, () => checkComp(d, o), { k: "idle" });
   }
   renderMgr();
   const go = document.getElementById("pGo"); if (go) go.focus();
@@ -1633,33 +1774,50 @@ function pullCost(p) { const c = (srv && srv.cost) || { row: 5, traffic: 10 }; r
 
 async function pullComp(p) {
   if (pulling) return;
-  const d = p.d, n = pullCount(p);
+  const d = p.d, n = pullCount(p), t0 = Date.now();
   const before = new Set(E.filter(x => !x.sp).map(x => x.d));
   const existed = COMPS.some(c => c.d === d);
   const prevRows = rowsCache.get(d);
-  const staleStores = stores.filter(s => { const o = remote.own[s]; return !o || Date.now() - Date.parse(o.at) > 7 * 864e5; });
-  pulling = { d, n, t0: Date.now(), est: 2500 + n * 2.2 };
-  cs = { k: "pulling", d, n }; renderMgr(); renderComps(); animatePull();
-  let ok = false, notice = null;
-  try {
-    const j = await capi({ action: "pull", domain: d, traffic: p.traffic, limit: p.lim || undefined, stores: staleStores, exclude: exclusions() });
-    if (!j.saved && prevRows) { const ps = new Set(prevRows.rows.map(r => r[0])); for (const r of j.rows) r[6] = ps.has(r[0]) ? 0 : 1; }
-    applyComp(j.meta, j.rows);
-    if (typeof j.left === "number") unitsLeft = j.left;
-    for (const [s, v] of Object.entries(j.own || {})) remote.own[s] = v;
-    if (!j.saved) persistLocal();
+  const staleStores = stores.filter(s => s !== p.fromShop).filter(s => { const o = remote.own[s]; return !o || Date.now() - Date.parse(o.at) > 7 * 864e5; });
+  pulling = { d, n, t0, est: 2500 + n * 2.2 };
+  compGen++;
+  cs = { k: "pulling", d, n, fromShop: p.fromShop }; renderMgr(); renderComps(); animatePull();
+  let ok = false, st = null, more = false, err = null;
+  const finish = (meta, rows, own, saved) => {
+    freshLocalComps();
+    if (!saved && prevRows) { const ps = new Set(prevRows.rows.map(r => r[0])); for (const r of rows) r[6] = ps.has(r[0]) ? 0 : 1; }
+    applyComp(meta, rows);
+    for (const [s, v] of Object.entries(own || {})) remote.own[s] = v;
+    if (!saved) persistLocal();
     rebuild();
-    const st = statsFor(d, before, existed);
-    cs = { k: "done", d, existed, st, more: j.more };
-    ok = true; notice = st;
+    st = statsFor(d, before, existed); ok = true;
+  };
+  try {
+    const j = await capi({ action: "pull", domain: d, traffic: p.traffic, limit: p.lim || undefined, stores: staleStores, exclude: exclusions().filter(x => x !== d) });
+    if (typeof j.left === "number") unitsLeft = j.left;
+    more = j.more;
+    finish(j.meta, j.rows, j.own, j.saved);
   } catch (e) {
-    cs = errStage(e, d, () => pullComp(p), { k: "preview", ...p });
+    err = e;
+    // the response may have been lost after the server already saved the result: look before offering a (paid) retry
+    if (cmode === "db" && e && (e.code === "net" || e.code === "storage" || e.status >= 500)) {
+      try {
+        const j = await (await fetch("/api/competitors", { cache: "no-store" })).json();
+        const m = (j.list || []).find(x => x.d === d && Date.parse(x.at) >= t0 - 10000);
+        if (m && await fetchRows(m)) { const rc = rowsCache.get(d); rowsCache.delete(d); finish(m, rc.rows, {}, true); }
+      } catch (er) {}
+    }
   }
   pulling = null;
+  const here = cs.k === "pulling" && cs.d === d;   // the stage still shows this pull
+  if (ok) {
+    if (here) cs = { k: "done", d, existed, st, more };
+    if (p.fromShop) await finishMove(d);
+  } else if (here) cs = errStage(err, d, () => pullComp(p), Object.assign({}, p, { k: "preview" }));
   renderAll(); renderLists();
   const open = $("#cdlg").open;
-  if (ok && !open) toast(fillH("toastDone", { d: bdi(d), n: NF.format(notice.fresh) }), () => showComp(d), t("toastShow"));
-  else if (!ok && !open && cs.k === "error") toast(esc(cs.msg || t("errT")), () => openMgr("none"), t("retry"));
+  if (ok && (!open || !here) && !p.fromShop) toast(fillH("toastDone", { d: bdi(d), x: pl("newOpps", st.fresh) }), () => showComp(d), t("toastShow"));
+  else if (!ok && (!open || !here)) toast(esc(t("errT")) + " · " + bdi(d), () => { openMgr("none"); if (!here) { cs = errStage(err, d, () => pullComp(p), Object.assign({}, p, { k: "preview" })); renderMgr(); } }, t("retry"));
 }
 
 let animId = 0;
@@ -1679,6 +1837,9 @@ function animatePull() {
 
 // returns an async restore(quiet) closure on success, null on failure
 async function removeComp(d, o = {}) {
+  freshLocalComps();
+  compGen++;
+  const wasFiltered = comp === d;
   const meta = remote.list.find(m => m.d === d);
   const rc = rowsCache.get(d);
   const wasHidden = remote.hidden.includes(d);
@@ -1691,8 +1852,10 @@ async function removeComp(d, o = {}) {
   compConfirm = "";
   rebuild(); renderAll(); renderLists();
   const restore = async quiet => {
+    freshLocalComps(); compGen++;
     remote.hidden = remote.hidden.filter(x => x !== d);
     if (meta && rc) applyComp(meta, rc.rows);
+    if (wasFiltered && !quiet) { comp = d; try { localStorage.setItem("karinex-comp2", d); } catch (e) {} }
     rebuild(); renderAll(); renderLists();
     try {
       if (cmode === "db") {
@@ -1700,7 +1863,7 @@ async function removeComp(d, o = {}) {
         else await capi({ action: "unhide", domain: d });
       } else persistLocal();
       if (!quiet) toast(fillH("tCompBack", { d: bdi(d) }), null);
-    } catch (e) { if (e && e.code === "pin") askPin(() => restore(quiet)); else showErr(t("errSave")); }
+    } catch (e) { if (e && e.code === "pin") askPin(() => restore(quiet)); else showErr(t(e && e.code === "pinlock" ? "pinlock" : "errSave")); }
   };
   try {
     cBusy++;
@@ -1710,16 +1873,19 @@ async function removeComp(d, o = {}) {
     if (meta && rc) applyComp(meta, rc.rows);
     if (!wasHidden) remote.hidden = remote.hidden.filter(x => x !== d);
     rebuild(); renderAll(); renderLists();
-    if (e && e.code === "pin") askPin(() => removeComp(d, o)); else showErr(t("errSave"));
+    if (e && e.code === "pin") { if (o.onPin) o.onPin(); else askPin(() => removeComp(d, o)); }
+    else showErr(t(e && e.code === "pinlock" ? "pinlock" : "errSave"));
     return null;
   }
   cBusy--;
-  if (!o.quiet) toast(fillH("removed", { d: bdi(d) }), () => restore(true));
+  if (!o.quiet) toast(fillH("removed", { d: bdi(d) }), () => restore(false));
   void isSnap;
   return restore;
 }
 
 async function restoreComp(d) {   // from "deleted" chips
+  if (stores.includes(d)) { setTab("comps"); compGuardFor(d); return; }   // it is one of her shops now: show the move question instead
+  compGen++;
   if (DATA.comps.some(c => c.n === d) && remote.hidden.includes(d) && !(remote.trash || []).some(x => x.d === d)) return unhide(d);
   const e = (remote.trash || []).find(x => x.d === d);
   if (!e) return;
@@ -1741,6 +1907,8 @@ async function restoreComp(d) {   // from "deleted" chips
 }
 
 async function unhide(d) {
+  if (stores.includes(d)) { setTab("comps"); compGuardFor(d); return; }
+  freshLocalComps(); compGen++;
   remote.hidden = remote.hidden.filter(x => x !== d);
   rebuild(); renderAll(); renderLists();
   try { if (cmode === "db") await capi({ action: "unhide", domain: d }); else persistLocal(); toast(fillH("tCompBack", { d: bdi(d) }), null); }
@@ -1748,6 +1916,7 @@ async function unhide(d) {
 }
 
 async function setSpam(d, v, quiet) {
+  freshLocalComps(); compGen++;
   const before = remote.over[d];
   if (v === null) delete remote.over[d]; else remote.over[d] = v;
   rebuild(); renderAll();
@@ -1758,7 +1927,7 @@ async function setSpam(d, v, quiet) {
     cBusy--;
     if (before === undefined) delete remote.over[d]; else remote.over[d] = before;
     rebuild(); renderAll();
-    if (e && e.code === "pin") askPin(() => setSpam(d, v, quiet)); else showErr(t("errSave"));
+    if (e && e.code === "pin") askPin(() => setSpam(d, v, quiet)); else showErr(t(e && e.code === "pinlock" ? "pinlock" : "errSave"));
     return;
   }
   cBusy--;
@@ -1843,13 +2012,14 @@ const nameGuess = fn => { const m = String(fn).toLowerCase().replace(/\.(csv|tsv
 async function onFile(file) {
   if (!file) return;
   if (!$("#cdlg").open || tab !== "comps") openLists("comps", { focus: "none" });
+  const fromShop = cs.fromShop || "";
   cs = { k: "reading", f: file.name }; renderMgr();
   try {
     if (file.size > 60 * 1024 * 1024) throw 0;
     const res = parseAhrefs(await readText(file), stores);
     if (!res || !res.rows.length) throw 0;
-    const guess = res.target || nameGuess(file.name) || normDomain($("#cIn").value);
-    cs = { k: "csv", f: file.name, rows: res.rows.slice(0, (srv && srv.maxRows) || 25000), d: guess };
+    const guess = res.target || nameGuess(file.name) || normDomain($("#cIn").value) || fromShop;
+    cs = { k: "csv", f: file.name, rows: res.rows.slice(0, (srv && srv.maxRows) || 25000), d: guess, fromShop };
   } catch (e) { cs = { k: "error", title: t("csvBadT"), msg: t("csvBad") }; }
   renderMgr();
   const i = document.getElementById("csvD"); if (i && !i.value) i.focus(); else { const g = document.getElementById("csvGo"); if (g) g.focus(); }
@@ -1857,8 +2027,8 @@ async function onFile(file) {
 
 async function importCsv(raw) {
   const d = normDomain(raw);
-  if (!d) { cs.err = t("badStore"); renderMgr(); return; }
-  if (stores.includes(d)) { cs = { k: "isShop", d, csv: { f: cs.f, rows: cs.rows } }; renderMgr(); return; }
+  if (!d) { cs.err = t("badComp"); renderMgr(); return; }
+  if (stores.includes(d) && cs.fromShop !== d) { cs = { k: "isShop", d, csv: { f: cs.f, rows: cs.rows } }; renderMgr(); return; }
   const p = cs;
   const before = new Set(E.filter(x => !x.sp).map(x => x.d));
   const existed = COMPS.some(c => c.d === d);
@@ -1869,16 +2039,20 @@ async function importCsv(raw) {
   const known = COMPS.find(c => c.d === d);
   let meta = { d, dr: known ? known.dr : 0, at: new Date().toISOString(), n: rows.length, src: "csv", tr: rows.some(r => r[2] >= 0) };
   cs = { k: "pulling", d, n: rows.length, csv: true }; renderMgr();
+  let ok = false;
   try {
-    cBusy++;
+    cBusy++; compGen++;
     if (cmode === "db") meta = (await capi({ action: "import", meta, rows })).meta || meta;
+    freshLocalComps();
     applyComp(meta, rows);
     if (cmode !== "db") persistLocal();
     rebuild();
     cs = { k: "done", d, existed, st: statsFor(d, before, existed) };
+    ok = true;
   } catch (e) {
     cs = errStage(e, d, () => { cs = p; importCsv(d); }, p);
   } finally { cBusy--; }
+  if (ok && p.fromShop === d) await finishMove(d);
   renderAll(); renderLists();
 }
 
@@ -1891,7 +2065,6 @@ function setTab(name) {
     document.getElementById(pan).hidden = !on;
   }
   shopConfirm = ""; compConfirm = "";
-  $("#cdlg").dataset.ret = "lists-" + tab;
 }
 function openLists(name, o = {}) {
   if (name === "comps" && !["pulling", "checking", "reading", "csv"].includes(cs.k) && o.fresh) { cs = { k: "idle" }; cErr = ""; $("#cIn").value = ""; $("#cDet").innerHTML = ""; }
@@ -1921,12 +2094,12 @@ function shopGuardFor(raw) {
   const w = whereIs(d);
   if (w.kind === "shop") { det.innerHTML = `<p class="finfo">${fillH("dupStore", { d: bdi(d) })}</p>`; btn.disabled = true; }
   else if (w.kind === "comp") renderShopGuard(d);
-  else if (w.kind === "shopGone") { det.innerHTML = `<p class="finfo">${fillH("gShopGone", { d: bdi(d), n: NF.format(w.n) })}</p>`; btn.textContent = t("gShopGoneBtn"); }
+  else if (w.kind === "shopGone") { det.innerHTML = `<p class="finfo">${fillH(w.n ? "gShopGone" : "gShopGone0", { d: bdi(d), n: NF.format(w.n) })}</p>`; btn.textContent = t("gShopGoneBtn"); }
   else det.innerHTML = "";
 }
 function compGuardFor(raw) {
   const d = normDomain(raw), det = $("#cDet");
-  if (cErr) { cErr = ""; renderMgr(); }
+  if (cErr) { cErr = ""; $("#cIn").setAttribute("aria-invalid", "false"); }
   if (!d || ["pulling", "checking", "reading"].includes(cs.k)) { det.innerHTML = ""; return; }
   const w = whereIs(d);
   if (w.kind === "shop") det.innerHTML = `<div class="guard"><p class="q">${fillH("gIsShopT", { d: bdi(d) })}</p><p>${esc(t("gIsShopQ"))}</p>
@@ -1938,22 +2111,24 @@ function compGuardFor(raw) {
 }
 
 function renderShopsPanel() {
-  const last = stores.length < 2;
-  $("#shopList").innerHTML = stores.map(s => {
+  const k = activeKey();
+  const last = stores.length < 2, lastAttr = last ? ' aria-disabled="true" aria-describedby="lastHint"' : "";
+  $("#shopList").innerHTML = stores.map((s, i) => {
     const n = ticksOf(s), isCur = s === cur;
     const head = `<span class="av" style="--c:${color(s)}" aria-hidden="true">${esc(s.charAt(0).toUpperCase())}</span>
-      <span class="info"><span class="nm">${bdi(s)}${isCur ? `<span class="curb">${esc(t("curBadge"))}</span>` : ""}</span><span class="meta">${n ? esc(t("ticksN", { n: NF.format(n) })) : esc(t("ticks0"))}</span></span>`;
+      <span class="info"><span class="nm">${bdi(s)}${isCur ? `<span class="curb">${esc(t("curBadge"))}</span>` : ""}</span><span class="meta">${n ? esc(t("ticksN", { x: pl("sites", n) })) : esc(t("ticks0"))}</span></span>`;
     if (shopConfirm === s) return `<li class="item confirming" data-item="${esc(s)}">${head}
-      <div class="cq"><p class="q">${fillH("delShopQ", { d: bdi(s) })}</p>${n ? `<p class="sub">${esc(t("delShopP", { n: NF.format(n) }))}</p>` : ""}
-        <div class="acts"><button type="button" class="btn danger" data-syes="${esc(s)}">${esc(t("yesDel"))}</button><button type="button" class="btn" data-sno="${esc(s)}">${esc(t("cancel"))}</button></div></div></li>`;
+      <div class="cq" role="group" aria-labelledby="sq${i}"><p class="q" id="sq${i}">${fillH("delShopQ", { d: bdi(s) })}</p>${n ? `<p class="sub" id="sp${i}">${esc(t("delShopP", { n: NF.format(n) }))}</p>` : ""}
+        <div class="acts"><button type="button" class="btn danger" data-syes="${esc(s)}" aria-describedby="sq${i}${n ? ` sp${i}` : ""}">${esc(t("yesDel"))}</button><button type="button" class="btn" data-sno="${esc(s)}" aria-describedby="sq${i}">${esc(t("cancel"))}</button></div></div></li>`;
     return `<li class="item" data-item="${esc(s)}">${head}
-      <div class="acts">${isCur ? "" : `<button type="button" class="tbtn2" data-suse="${esc(s)}">${esc(t("useNow"))}</button>`}
-        <button type="button" class="tbtn2" data-smove="${esc(s)}" aria-label="${esc(t("moveToCompA", { d: s }))}">${esc(t("moveToComp"))}</button>
-        <button type="button" class="tbtn2 del" data-sdel="${esc(s)}" aria-label="${esc(t("delShopA", { d: s }))}"${last ? ' aria-disabled="true" aria-describedby="lastHint"' : ""}>${I.DEL}${esc(t("del"))}</button></div></li>`;
+      <div class="acts">${isCur ? "" : `<button type="button" class="tbtn2" data-suse="${esc(s)}" data-k="suse:${esc(s)}">${esc(t("useNow"))}</button>`}
+        <button type="button" class="tbtn2" data-smove="${esc(s)}" data-k="smove:${esc(s)}" aria-label="${esc(t("moveToCompA", { d: s }))}"${lastAttr}>${esc(t("moveToComp"))}</button>
+        <button type="button" class="tbtn2 del" data-sdel="${esc(s)}" data-k="sdel:${esc(s)}" aria-label="${esc(t("delShopA", { d: s }))}"${lastAttr}>${I.DEL}${esc(t("del"))}</button></div></li>`;
   }).join("");
   $("#lastHint").hidden = !last;
-  const rec = removedStores.filter(r => !stores.includes(r.d)).slice(0, 5);
-  $("#shopRecent").innerHTML = rec.length && mode !== "ro" ? `<span>${esc(t("recentShops"))}</span>` + rec.map(r => `<button type="button" data-srestore="${esc(r.d)}">${fillH("restoreChip", { d: bdi(r.d) })}</button>`).join("") : "";
+  const rec = removedStores.filter(r => !stores.includes(r.d) && !COMPS.some(c => c.d === r.d)).slice(0, 5);
+  $("#shopRecent").innerHTML = rec.length && mode !== "ro" ? `<span>${esc(t("recentShops"))}</span>` + rec.map(r => `<button type="button" data-srestore="${esc(r.d)}" data-k="srestore:${esc(r.d)}">${fillH("restoreChip", { d: bdi(r.d) })}</button>`).join("") : "";
+  restoreKey(k);
 }
 
 function stageHTML() {
@@ -1975,14 +2150,17 @@ function stageHTML() {
     const bad = hasLeft && cost > s.left;
     const pct = hasLeft && s.left > 0 ? Math.min(100, Math.max(1, Math.round(cost / s.left * 100))) : null;
     const label = known ? t("refreshBtn", { n: NF.format(n) }) : s.lim ? t("pullTop", { n: NF.format(n) }) : t("pullAll", { n: NF.format(n) });
+    const wait = pulling && pulling.d !== s.d;
     return `<div class="pcard">${head(s.d, tag)}
-      <p class="headline">${fillH("pvHead", { d: bdi(s.d), n: `<b>${NF.format(s.rd)}</b>` })}</p>
+      ${s.fromShop ? `<div class="callout todo">${fillH("fromShopNote", { d: bdi(s.d) })}</div>` : ""}
+      <p class="headline">${fillH("pvHead", { d: bdi(s.d), x: pl("sites", s.rd, `<b>${NF.format(s.rd)}</b>`) })}</p>
       <details class="more-d"><summary>${esc(t("pvDetails"))}</summary><div class="pstats"><div><b>${NF.format(s.rd)}</b><span>${esc(t("rdL"))}</span></div><div><b>${NF.format(s.bl)}</b><span>${esc(t("blL"))}</span></div><div><b>${NF.format(s.dr)}</b><span>${esc(t("drL"))}</span></div></div></details>
       ${opts.length > 1 ? `<div class="opt"><span class="l" id="limL">${esc(t("howMany"))}</span><div class="seg" role="group" aria-labelledby="limL">${opts.map(o => `<button type="button" data-lim="${o}" aria-pressed="${s.lim === o}">${o ? esc(t("limTop", { n: NF.format(o) })) : esc(t("limAll")) + " · " + NF.format(Math.min(s.rd, max))}</button>`).join("")}</div></div>` : ""}
       <label class="tog"><input type="checkbox" id="pTr"${s.traffic ? " checked" : ""}> <span>${esc(t("trTog"))} <small>(${esc(t("trCost"))})</small></span></label>
       <div class="meter${bad ? " bad" : ""}">${pct !== null ? `<span class="mtxt">${esc(t("costP", { p: "\u0001" })).replace("\u0001", `<b>${NF.format(pct)}</b>`)}</span><span class="mbar"><i style="width:${pct}%"></i></span><span class="msm">${esc(t("costU", { u: NF.format(cost), l: NF.format(s.left) }))}</span>` : `<span class="mtxt">${esc(t("costOnly", { u: NF.format(cost) }))}</span>`}</div>
       ${bad ? `<p class="ferr">${esc(t("noUnits"))}</p>` : ""}
-      <div class="pacts"><button type="button" class="btn pri" id="pGo"${bad ? " disabled" : ""}>${esc(label)}</button><button type="button" class="btn" data-cx="reset">${esc(t("cancel"))}</button></div>
+      ${wait ? `<p class="finfo"><span class="spin" aria-hidden="true"></span> ${fillH("pullWait", { d: bdi(pulling.d) })}</p>` : ""}
+      <div class="pacts"><button type="button" class="btn pri" id="pGo"${bad || wait ? " disabled" : ""}>${esc(label)}</button><button type="button" class="btn" data-cx="reset">${esc(t("cancel"))}</button></div>
     </div>`;
   }
   if (s.k === "pulling") {
@@ -1990,7 +2168,7 @@ function stageHTML() {
     return `<div class="pcard">${head(s.d)}
       <ol class="psteps">
         ${s.csv ? "" : step("ps1", esc(t("ps1")), "on")}
-        ${s.csv ? "" : step("ps2", fillH("ps2", { n: NF.format(s.n), d: bdi(s.d) }), "")}
+        ${s.csv ? "" : step("ps2", fillH("ps2", { x: pl("sites", s.n), d: bdi(s.d) }), "")}
         ${step("ps3", esc(t("ps3")), s.csv ? "on" : "")}
         ${step("ps4", esc(t("ps4")), "")}
       </ol>
@@ -2002,11 +2180,11 @@ function stageHTML() {
     const st = s.st;
     const box = (n, k, v, hl) => `<div${hl ? ' class="hl"' : ""}><b>${NF.format(n)}</b><span>${v ? fillH(k, v) : esc(t(k))}</span></div>`;
     return `<div class="pcard ok">
-      <div class="phead"><span class="okmark">${CHECK}</span><div><h3>${fillH(s.existed ? "doneUpd" : "doneAdd", { d: bdi(s.d) })}</h3><p class="headline">${esc(t("doneHead", { n: NF.format(st.fresh) }))}</p></div></div>
+      <div class="phead"><span class="okmark">${CHECK}</span><div><h3>${fillH(s.existed ? "doneUpd" : "doneAdd", { d: bdi(s.d) })}</h3><p class="headline">${esc(t("doneHead", { x: pl("newOpps", st.fresh) }))}</p></div></div>
       <details class="more-d"><summary>${esc(t("doneMore"))}</summary><div class="rstats">
         ${box(st.n, "rN")}
         ${box(st.fresh, "rFresh", null, true)}
-        ${box(st.strong, "rStrong", { x: bdi("DR 30+") })}
+        ${box(st.strong, "rStrong")}
         ${COMPS.length > 1 ? box(st.shared, "rShared") : ""}
         ${st.nw !== null ? box(st.nw, "rNw") : ""}
         ${st.have ? box(st.have, "rHave", { s: bdi(cur) }) : ""}
@@ -2019,7 +2197,7 @@ function stageHTML() {
   if (s.k === "error") return `<div class="pcard err" role="alert"><h3>${esc(s.title || t("errT"))}</h3><p>${esc(s.msg)}</p><div class="pacts">${s.retry ? `<button type="button" class="btn pri" data-cx="retry">${esc(t("retry"))}</button>` : ""}${s.auth ? `<button type="button" class="btn" data-opensetup="1">${esc(t("setupT"))}</button>` : ""}<button type="button" class="btn" data-cx="reset">${esc(t("cancel"))}</button></div></div>`;
   if (s.k === "nokey") {
     const d = s.d;
-    return `<div class="pcard info nk"><h3>${fillH("nkT", { d: bdi(d) })}</h3>${typoCallout()}
+    return `<div class="pcard info nk"><h3>${fillH("nkT", { d: bdi(d) })}</h3>${s.fromShop ? `<div class="callout todo">${fillH("fromShopNote", { d: bdi(d) })}</div>` : ""}${typoCallout()}
       <ol>
         <li>${fillH("nk1", { d: bdi(d) })}<br><a class="btn ext" href="${esc(ahrefsUrl(d))}" target="_blank" rel="noopener">${esc(t("nkOpen"))} ${I.OPEN}</a></li>
         <li>${esc(t("nk2"))}</li>
@@ -2030,6 +2208,7 @@ function stageHTML() {
   }
   if (s.k === "csv") return `<div class="pcard">
       <div class="phead"><span class="fav" data-l="CSV" style="font-size:10px"></span><span class="nm">${bdi(s.f)}</span></div>
+      ${s.fromShop ? `<div class="callout todo">${fillH("fromShopNote", { d: bdi(s.fromShop) })}</div>` : ""}
       <p>${esc(t("csvFound", { n: NF.format(s.rows.length) }))}</p>
       <form id="csvForm" class="opt"><label class="l" for="csvD">${esc(t("csvFor"))}</label><div class="crow"><input id="csvD" type="text" dir="ltr" autocomplete="off" spellcheck="false" value="${esc(s.d || "")}" placeholder="${esc(t("cmPh"))}"${s.err ? ' aria-invalid="true"' : ""}><button type="submit" class="btn pri" id="csvGo">${esc(t("csvGo"))}</button></div>${s.err ? `<p class="ferr">${esc(s.err)}</p>` : ""}</form>
       <div class="pacts"><button type="button" class="btn" data-cx="reset">${esc(t("cancel"))}</button></div>
@@ -2038,42 +2217,43 @@ function stageHTML() {
 }
 
 function renderMgr() {
+  const fk = activeKey();
   const busy = cs.k === "checking" || cs.k === "pulling" || cs.k === "reading";
   $("#cHint").textContent = srv && srv.ahrefs ? t("cmHintKey") : t("cmHintNoKey");
+  $("#cGo").textContent = srv && srv.ahrefs ? t("cmCheck") : t("cmNext");
   const inp = $("#cIn");
   inp.disabled = busy; $("#cGo").disabled = busy;
   inp.setAttribute("aria-invalid", cErr ? "true" : "false");
-  let fe = document.getElementById("cErrMsg");
-  if (cErr) { if (!fe) { fe = document.createElement("p"); fe.id = "cErrMsg"; fe.className = "ferr"; $("#cForm").appendChild(fe); } fe.textContent = cErr; }
-  else if (fe) fe.remove();
+  if (cErr) $("#cDet").innerHTML = `<p class="ferr">${esc(cErr)}</p>`;
   $("#cStage").innerHTML = stageHTML();
   const box = $("#csvBox");
   box.hidden = ["preview", "pulling", "done", "nokey", "csv", "reading", "isShop", "checking"].includes(cs.k);
   if (cs.k === "pulling" && pulling) animatePull();
 
   const { m } = compCounts();
-  const items = COMPS.map(c => {
-    const opp = c.loading ? "…" : NF.format(m.get(c.d) || 0);
+  const items = COMPS.map((c, i) => {
+    const opp = c.loading ? "…" : pl("opps", m.get(c.d) || 0);
     const src = c.src === "snap" ? t("srcSnap") : c.src === "api" ? t("srcApi") : t("srcCsv");
     const isBusy = pulling && pulling.d === c.d;
-    const head = `${favicon(c.d)}<span class="info"><button type="button" class="nm" data-show="${esc(c.d)}" aria-label="${esc(t("showOppA", { d: c.d }))}">${bdi(c.d)}</button>
-        <span class="meta">${esc(t("cMeta", { n: opp, src: "\u0001", date: "\u0002" })).replace("\u0001", `<span>${esc(src)}</span>`).replace("\u0002", `<span>${esc(relDate(c.at))}</span>`)}</span></span>`;
+    const head = `${favicon(c.d)}<span class="info"><button type="button" class="nm" data-show="${esc(c.d)}" data-k="cname:${esc(c.d)}" aria-label="${esc(t("showOppA", { d: c.d }))}">${bdi(c.d)}</button>
+        <span class="meta">${esc(t("cMeta", { x: "\u0003", src: "\u0001", date: "\u0002" })).replace("\u0003", `<span>${esc(opp)}</span>`).replace("\u0001", `<span>${esc(src)}</span>`).replace("\u0002", `<span>${esc(relDate(c.at))}</span>`)}</span></span>`;
     if (compConfirm === c.d) {
-      const total = E.filter(x => x.l[c.d] !== undefined && !x.sp).length;
+      const only = E.filter(x => !x.sp && !haveFor(x) && x.cs.length === 1 && x.cs[0] === c.d).length;   // opportunities that really disappear
       const sub = c.src === "snap" ? "delCompPSnap" : cmode === "db" ? "delCompP" : "delCompPLocal";
-      return `<li class="item confirming" data-citem="${esc(c.d)}">${head}<div class="cq"><p class="q">${fillH("delCompQ", { d: bdi(c.d) })}</p><p class="sub">${esc(t(sub, { n: NF.format(total) }))}</p>
-        <div class="acts"><button type="button" class="btn danger" data-cyes="${esc(c.d)}">${esc(t("yesDel"))}</button><button type="button" class="btn" data-cno="${esc(c.d)}">${esc(t("cancel"))}</button></div></div></li>`;
+      return `<li class="item confirming" data-citem="${esc(c.d)}">${head}<div class="cq" role="group" aria-labelledby="cq${i}"><p class="q" id="cq${i}">${fillH("delCompQ", { d: bdi(c.d) })}</p><p class="sub" id="cp${i}">${esc(t(sub, { x: pl("opps", only) }))}</p>
+        <div class="acts"><button type="button" class="btn danger" data-cyes="${esc(c.d)}" aria-describedby="cq${i} cp${i}">${esc(t("yesDel"))}</button><button type="button" class="btn" data-cno="${esc(c.d)}" aria-describedby="cq${i}">${esc(t("cancel"))}</button></div></div></li>`;
     }
     return `<li class="item${isBusy ? " busy" : ""}" data-citem="${esc(c.d)}">${head}
       <div class="acts">${isBusy ? '<span class="spin" aria-hidden="true"></span>' : ""}${mode === "ro" ? "" : `
-        <button type="button" class="tbtn2" data-cref="${esc(c.d)}" aria-label="${esc(t("refreshA", { d: c.d }))}"${pulling ? " disabled" : ""}>${I.REF}${esc(t("refresh"))}</button>
-        <button type="button" class="tbtn2" data-cmove="${esc(c.d)}" aria-label="${esc(t("moveToShopA", { d: c.d }))}"${isBusy ? " disabled" : ""}>${esc(t("moveToShop"))}</button>
-        <button type="button" class="tbtn2 del" data-cdel="${esc(c.d)}" aria-label="${esc(t("delCompA", { d: c.d }))}"${isBusy ? " disabled" : ""}>${I.DEL}${esc(t("del"))}</button>`}</div></li>`;
+        <button type="button" class="tbtn2" data-cref="${esc(c.d)}" data-k="cref:${esc(c.d)}" aria-label="${esc(t("refreshA", { d: c.d }))}"${pulling ? " disabled" : ""}>${I.REF}${esc(t("refresh"))}</button>
+        <button type="button" class="tbtn2" data-cmove="${esc(c.d)}" data-k="cmove:${esc(c.d)}" aria-label="${esc(t("moveToShopA", { d: c.d }))}"${isBusy ? " disabled" : ""}>${esc(t("moveToShop"))}</button>
+        <button type="button" class="tbtn2 del" data-cdel="${esc(c.d)}" data-k="cdel:${esc(c.d)}" aria-label="${esc(t("delCompA", { d: c.d }))}"${isBusy ? " disabled" : ""}>${I.DEL}${esc(t("del"))}</button>`}</div></li>`;
   }).join("");
   const gone = DATA.comps.map(c => c.n).filter(d => remote.hidden.includes(d) && !remote.list.some(x => x.d === d))
-    .concat((remote.trash || []).map(x => x.d)).filter((d, i, a) => a.indexOf(d) === i && !COMPS.some(c => c.d === d));
+    .concat((remote.trash || []).map(x => x.d)).filter((d, i, a) => a.indexOf(d) === i && !COMPS.some(c => c.d === d) && !stores.includes(d));
   $("#clist").innerHTML = `<h3 class="subh">${esc(t("listH", { n: COMPS.length }))}</h3>` + (items ? `<ul class="ilist">${items}</ul>` : "") +
-    (gone.length && mode !== "ro" ? `<div class="recent" style="margin-top:10px"><span>${esc(t("hiddenH"))}</span>${gone.map(d => `<button type="button" data-crestore="${esc(d)}">${fillH("restoreChip", { d: bdi(d) })}</button>`).join("")}</div>` : "");
+    (gone.length && mode !== "ro" ? `<div class="recent" style="margin-top:10px"><span>${esc(t("hiddenH"))}</span>${gone.map(d => `<button type="button" data-crestore="${esc(d)}" data-k="crestore:${esc(d)}">${fillH("restoreChip", { d: bdi(d) })}</button>`).join("")}</div>` : "");
+  restoreKey(fk);
 }
 
 function renderLists() {
@@ -2098,7 +2278,7 @@ function renderFilters() {
       <button type="button" class="golink" data-special="have"><span>${fillH("fHave", { s: bdi(cur) })}</span><span class="n">${NF.format(c.have)}</span><span class="chev">${I.CHEV}</span></button>
       <button type="button" class="golink" data-special="spam" style="margin-top:8px"><span>${esc(t("fSpam"))}</span><span class="n">${NF.format(c.spam)}</span><span class="chev">${I.CHEV}</span></button>
     </div>`;
-  $("#fApply").textContent = t("fApply", { n: NF.format(c[view]) });
+  $("#fApply").textContent = t("fApply", { x: pl("sites", c[view]) });
 }
 function applyRefine() { clearJust(); renderAll(); renderList(false); renderFilters(); announce(); }
 
@@ -2119,13 +2299,16 @@ function renderDetails() {
   $("#rBody").innerHTML = `
     ${have ? `<div class="callout ok">${fillH("rdHave", { s: bdi(cur) })}</div>` : ""}
     <section class="dsec"><h3>${esc(t("rdStrT"))}</h3><p>${fillH("rdStrength", { w: `<span class="str s${sv}">${esc(t("s" + sv))}</span>`, dr: bdi(NF.format(Math.round(x.dr))) })}</p><p class="muted">${esc(t("rdStrHelp"))}</p></section>
-    <section class="dsec"><h3>${esc(t("rdVisT"))}</h3><p>${x.tr > 0 ? esc(t("rdVisits", { n: NF.format(x.tr) })) : esc(t("rdVisitsNone"))}</p></section>
+    <section class="dsec"><h3>${esc(t("rdVisT"))}</h3><p>${x.tr > 0 ? esc(t("rdVisits", { x: pl("visits", x.tr) })) : esc(t("rdVisitsNone"))}</p></section>
     ${x.df === -1 ? "" : `<section class="dsec"><h3>${esc(t("rdLinkT"))}</h3><p>${esc(t(x.df ? "rdDf" : "rdNf"))}</p></section>`}
     ${comps ? `<section class="dsec"><h3>${esc(t("rdComps"))}</h3><ul>${comps}</ul></section>` : ""}
-    <section class="dsec"><h3>${esc(t("rdMarks"))}</h3>${marks.length ? `<div class="badges">${marks.map(s => `<span class="sbadge" style="--c:${color(s)}">${esc(t("doneOn", { s: shortName(s), date: fmtDate(m[s]) }))}</span>`).join("")}</div>` : `<p class="muted">${esc(t("rdNoMarks"))}</p>`}</section>`;
-  $("#rFoot").innerHTML = `${mode === "ro" ? "" : `<button type="button" class="linkbtn dangerlink spacer" data-rspam="${esc(x.d)}">${esc(x.sp ? t("unspam") : t("rdSpam"))}</button>`}
-    <button type="button" class="btn" data-copy="${esc(url)}">${I.COPY}${esc(t("rdCopy"))}</button>
-    <a class="btn pri ext" href="${esc(url)}" target="_blank" rel="noopener">${esc(t("rdOpen"))} ${I.OPEN}</a>`;
+    <section class="dsec"><h3>${esc(t("rdMarks"))}</h3>${marks.length ? `<div class="badges">${marks.map(s => `<span class="sbadge" style="--c:${color(s)}">${esc(t("doneOn", { s: shortName(s), date: fmtDate(m[s]) }))}</span>`).join("")}</div>` : `<p class="muted">${esc(t("rdNoMarks"))}</p>`}</section>
+    ${mode === "ro" ? "" : `<div><button type="button" class="linkbtn dangerlink" data-rspam="${esc(x.d)}" data-k="rspam">${esc(x.sp ? t("unspam") : t("rdSpam"))}</button></div>`}`;
+  const on = isDone(x.d), canTick = !have && !x.sp && mode !== "ro";
+  $("#rFoot").innerHTML = `<button type="button" class="btn spacer" data-copy="${esc(url)}" data-k="rcopy">${I.COPY}${esc(t("rdCopy"))}</button>
+    <a class="btn${canTick ? "" : " pri"} ext" href="${esc(url)}" target="_blank" rel="noopener" data-k="ropen">${esc(t("rdOpen"))} ${I.OPEN}</a>
+    ${canTick ? `<button type="button" class="btn wide${on ? "" : " pri"}" data-dtick="${esc(x.d)}" data-k="rtick"${pending.has(x.d) || mode === "loading" || mode === "offline" ? ' aria-disabled="true"' : ""}>${on ? esc(t("rdUnmark")) : fillH("rdMark", { s: bdi(cur) })}</button>` : ""}`;
+  if ($("#toast").classList.contains("show")) reparentToast();
 }
 async function copyText(s) {
   try { await navigator.clipboard.writeText(s); return true; }
@@ -2141,11 +2324,11 @@ async function copyText(s) {
 const setupItems = () => [
   { id: "ahrefs", ok: !!(srv && srv.ahrefs) },
   { id: "sync", ok: mode === "db" },
-  { id: "pin", ok: !!(srv ? srv.pin : srvMarks && srvMarks.pin) },
+  { id: "pin", ok: serverPin() },
 ];
 function setupState() {
   const it = setupItems(), n = it.filter(x => x.ok).length;
-  const s = n === 3 ? "ok" : (!it[0].ok || !it[1].ok) ? "todo" : "opt";
+  const s = n === 3 ? "ok" : (!it[0].ok || !it[1].ok || (it[0].ok && !it[2].ok)) ? "todo" : "opt";   // a key without PIN is worth fixing
   return { n, s, it };
 }
 function renderSetup() {
@@ -2153,7 +2336,7 @@ function renderSetup() {
   if (mode === "loading" && cmode === "loading") { b.hidden = true; return; }
   b.hidden = false;
   b.dataset.s = st.s;
-  $("#setupTxt").innerHTML = st.s === "ok" ? `<span class="t">${esc(t("setupReady"))}</span> ✓` : `<span class="t">${esc(t("setupWord"))}</span> <bdi dir="ltr">${st.n}/3</bdi>`;
+  $("#setupTxt").innerHTML = st.s === "ok" ? `<span class="gear">${I.GEAR}</span><span class="t">${esc(t("setupReady"))}</span> ✓` : `<span class="gear">${I.GEAR}</span><span class="t">${esc(t("setupWord"))}</span> <bdi dir="ltr">${st.n}/3</bdi>`;
   b.setAttribute("aria-label", t("setupA", { n: st.n }));
 }
 const envChip = name => `<span class="envname"><code>${esc(name)}</code><button type="button" class="copy" data-copyenv="${esc(name)}">${esc(t("copy"))}</button></span>`;
@@ -2164,48 +2347,70 @@ function typoCallout() {
   return "";
 }
 let suRes = { ahrefs: null, sync: null, pin: null };   // inline results of the re-check buttons
+const suOpen = {};                                       // which "How?" sections are open (kept across re-renders)
 function renderSetupSheet() {
   if (!$("#setup").open) return;
+  const fk = activeKey();
+  document.querySelectorAll("#suBody details[data-sd]").forEach(d => { suOpen[d.dataset.sd] = d.open; });
+  const isOpen = (id, def) => suOpen[id] === undefined ? def : suOpen[id];
   const st = setupState(), h = (srv && srv.hints) || {};
   const ext = (href, k) => `<a class="btn ext" href="${href}" target="_blank" rel="noopener">${esc(t(k))} ${I.OPEN}</a>`;
   const stIcon = s => s === "ok" ? I.DONE : s === "todo" ? "!" : "○";
-  const res = id => suRes[id] ? `<span class="res ${suRes[id].ok ? "ok" : "err"}" role="status">${suRes[id].busy ? `<span class="spin" aria-hidden="true"></span> ${esc(t("checkingNow"))}` : suRes[id].html}</span>` : `<span class="res" role="status"></span>`;
+  const res = id => `<span class="res${suRes[id] && !suRes[id].busy ? (suRes[id].ok ? " ok" : " err") : ""}" role="status" id="sures-${id}">${suRes[id] ? (suRes[id].busy ? `<span class="spin" aria-hidden="true"></span> ${esc(t("checkingNow"))}` : suRes[id].html) : ""}</span>`;
   const a = st.it[0], s = st.it[1], p = st.it[2];
-  const aS = a.ok ? "ok" : "todo", sS = s.ok ? "ok" : "todo", pS = p.ok ? "ok" : "opt";
+  const aS = a.ok ? "ok" : "todo", sS = s.ok ? "ok" : "todo", pS = p.ok ? "ok" : a.ok ? "todo" : "opt";
+  const typo = h.ahrefs && h.ahrefs.length ? h.ahrefs[0] : "";
+  const genericSteps = `<ol>
+        <li>${esc(t("suA1"))}<br>${ext("https://app.ahrefs.com/account/api-keys", "openAhrefsKeys")}</li>
+        <li>${esc(t("suA2"))}<br>${ext("https://vercel.com/dashboard", "openVercel")}<br>${esc(t("suKey"))} ${envChip("AHREFS_API_KEY")}<br>${esc(t("suVal"))}</li>
+        <li>${esc(t("suA3"))}</li></ol><p class="hint">${esc(t("suANote"))}</p>`;
+  const renameSteps = typo ? `<ol>
+        <li>${esc(t("suR1"))}<br>${ext("https://vercel.com/dashboard", "openVercel")}</li>
+        <li>${fillH("suR2", { bad: `<del>${esc(typo)}</del>`, good: envChip("AHREFS_API_KEY") })}</li>
+        <li>${esc(t("suA3"))}</li></ol>` : "";
   const kvPartial = h.kvPartial || (srvMarks && srvMarks.kvPartial);
   $("#suBody").innerHTML = `<p class="setup-top">${esc(t("setupTop"))}</p>
     <section class="setup-row" data-s="${aS}"><span class="st" aria-hidden="true">${stIcon(aS)}</span><div>
       <h3>${esc(t("suAT"))}</h3><p class="eff">${a.ok ? esc(unitsLeft != null ? t("suAOk", { u: NF.format(unitsLeft) }) : t("suAOk0")) : esc(t("suANo"))}</p>
       ${a.ok ? "" : typoCallout()}
-      ${a.ok ? "" : `<details${(h.ahrefs && h.ahrefs.length) || h.ahrefsEmpty ? " open" : ""}><summary>${esc(t("how"))}</summary><ol>
-        <li>${esc(t("suA1"))}<br>${ext("https://app.ahrefs.com/account/api-keys", "openAhrefsKeys")}</li>
-        <li>${esc(t("suA2"))}<br>${ext("https://vercel.com/dashboard", "openVercel")}<br>${esc(t("suKey"))} ${envChip("AHREFS_API_KEY")}<br>${esc(t("suVal"))}</li>
-        <li>${esc(t("suA3"))}</li></ol><p class="hint">${esc(t("suANote"))}</p></details>`}
-      <div class="ract"><button type="button" class="btn" data-sutest="ahrefs">${esc(t("suTest"))}</button>${res("ahrefs")}</div></div></section>
+      ${a.ok ? "" : typo
+        ? `${renameSteps}<details data-sd="nokey"${isOpen("nokey", false) ? " open" : ""}><summary>${esc(t("suNoKeyYet"))}</summary>${genericSteps}</details>`
+        : `<details data-sd="ahrefs"${isOpen("ahrefs", !!h.ahrefsEmpty) ? " open" : ""}><summary>${esc(t("how"))}</summary>${genericSteps}</details>`}
+      <div class="ract"><button type="button" class="btn" data-sutest="ahrefs" data-k="sutest:ahrefs">${esc(t("suTest"))}</button>${res("ahrefs")}</div></div></section>
     <section class="setup-row" data-s="${sS}"><span class="st" aria-hidden="true">${stIcon(sS)}</span><div>
       <h3>${esc(t("suST"))}</h3><p class="eff">${esc(s.ok ? t("suSOk") : t("suSNo"))}</p>
       ${!s.ok && kvPartial ? `<div class="callout todo">${esc(t("suSPartial"))}</div>` : ""}
-      ${s.ok ? "" : `<details><summary>${esc(t("how"))}</summary><ol><li>${esc(t("suS1"))}<br>${ext("https://vercel.com/dashboard", "openVercel")}</li><li>${esc(t("suS2"))}</li><li>${esc(t("suS3"))}</li></ol></details>`}
-      <div class="ract"><button type="button" class="btn" data-sutest="sync">${esc(t("recheck"))}</button>${res("sync")}</div></div></section>
+      ${s.ok ? "" : `<details data-sd="sync"${isOpen("sync", false) ? " open" : ""}><summary>${esc(t("how"))}</summary><ol><li>${esc(t("suS1"))}<br>${ext("https://vercel.com/dashboard", "openVercel")}</li><li>${esc(t("suS2"))}</li><li>${esc(t("suS3"))}</li></ol></details>`}
+      <div class="ract"><button type="button" class="btn" data-sutest="sync" data-k="sutest:sync">${esc(t("recheck"))}</button>${res("sync")}</div></div></section>
     <section class="setup-row" data-s="${pS}"><span class="st" aria-hidden="true">${stIcon(pS)}</span><div>
-      <h3>${esc(t("suPT"))}</h3><p class="eff">${esc(p.ok ? t("suPOk") : t("suPNo"))}</p>
+      <h3>${esc(t("suPT"))}</h3><p class="eff">${esc(p.ok ? t("suPOk") : a.ok ? t("suPNoKey") : t("suPNo"))}</p>
       ${!p.ok && h.pin && h.pin.length ? `<div class="callout todo">${fillH("suTypo", { bad: `<del>${esc(h.pin[0])}</del>`, good: envChip("TRACKER_PIN") })}</div>` : ""}
-      ${p.ok ? "" : `<details><summary>${esc(t("how"))}</summary><ol><li>${fillH("suP1", { k: envChip("TRACKER_PIN") })}<br>${ext("https://vercel.com/dashboard", "openVercel")}</li></ol></details>`}
-      <div class="ract"><button type="button" class="btn" data-sutest="pin">${esc(t("recheck"))}</button>${res("pin")}</div></div></section>`;
+      ${!p.ok && h.pinEmpty ? `<div class="callout todo">${fillH("suPinEmpty", { good: envChip("TRACKER_PIN") })}</div>` : ""}
+      ${p.ok ? "" : `<details data-sd="pin"${isOpen("pin", false) ? " open" : ""}><summary>${esc(t("how"))}</summary><ol><li>${fillH("suP1", { k: envChip("TRACKER_PIN") })}<br>${ext("https://vercel.com/dashboard", "openVercel")}</li></ol></details>`}
+      <div class="ract"><button type="button" class="btn" data-sutest="pin" data-k="sutest:pin">${esc(t("recheck"))}</button>${res("pin")}</div></div></section>`;
+  restoreKey(fk);
+}
+function setSuRes(id, r) {   // update only the result line when nothing else changed
+  suRes[id] = r;
+  const el = document.getElementById("sures-" + id);
+  if (!el) return renderSetupSheet();
+  el.className = "res" + (r && !r.busy ? (r.ok ? " ok" : " err") : "");
+  el.innerHTML = r ? (r.busy ? `<span class="spin" aria-hidden="true"></span> ${esc(t("checkingNow"))}` : r.html) : "";
 }
 async function runSetupTest(id) {
-  suRes[id] = { busy: true }; renderSetupSheet();
+  const before = JSON.stringify(setupState());
+  setSuRes(id, { busy: true });
   if (id === "ahrefs") {
     let j = null;
     try { const r = await fetch("/api/competitors?test=ahrefs", { cache: "no-store" }); j = await r.json(); } catch (e) {}
-    if (!j) suRes.ahrefs = { ok: false, html: esc(t("suTestNet")) };
-    else if (j.ok) { unitsLeft = j.left; suRes.ahrefs = { ok: true, html: esc(j.left != null ? t("suTestOk", { u: NF.format(j.left) }) : t("suTestOk0")) }; }
+    if (!j) setSuRes("ahrefs", { ok: false, html: esc(t("suTestNet")) });
+    else if (j.ok) { unitsLeft = j.left; setSuRes("ahrefs", { ok: true, html: esc(j.left != null ? t("suTestOk", { u: NF.format(j.left) }) : t("suTestOk0")) }); }
     else {
-      const k = { nokey: "suTestNo", ahrefs_auth: "suTestAuth", ahrefs_units: "suTestUnits", ahrefs_rate: "suTestRate", ahrefs_down: "suTestDown" }[j.error] || "suTestDown";
-      suRes.ahrefs = { ok: false, html: esc(t(k)) };
       if (srv && j.hints) srv.hints = j.hints;
+      const bad = j.error === "nokey" && j.hints && j.hints.ahrefs && j.hints.ahrefs[0];
+      const k = { nokey: "suTestNo", ahrefs_auth: "suTestAuth", ahrefs_units: "suTestUnits", ahrefs_rate: "suTestRate", ahrefs_down: "suTestDown" }[j.error] || "suTestDown";
+      setSuRes("ahrefs", { ok: false, html: bad ? fillH("suTestTypo", { bad: `<del>${esc(bad)}</del>`, good: "<code>AHREFS_API_KEY</code>" }) : esc(t(k)) });
     }
-    renderSetupSheet();
     await loadComps(false);
   } else if (id === "sync") {
     const wasDb = mode === "db";
@@ -2213,19 +2418,21 @@ async function runSetupTest(id) {
     suRes.sync = mode === "db" ? { ok: true, html: esc(wasDb ? t("suSOk") : migratedN ? t("suSMoved", { n: NF.format(migratedN) }) : t("suSNowOk")) } : { ok: false, html: esc(t("suSame")) };
   } else {
     await loadComps(false);
-    const ok = !!(srv && srv.pin);
+    const ok = serverPin();
     suRes.pin = { ok, html: esc(ok ? t("suPOk") : t("suSame")) };
   }
-  renderAll(); renderSetupSheet();
-  const b = document.querySelector(`[data-sutest="${id}"]`); if (b) b.focus();
+  renderAll();
+  if (JSON.stringify(setupState()) !== before) renderSetupSheet(); else setSuRes(id, suRes[id]);
 }
 
 /* ================= PIN sheet ================= */
 function askPin(retry) {
-  pinRetry = retry || null;
+  if (retry) pinRetries.push(retry);
+  if ($("#pinSheet").open) return;
   renderPin(!!getPin());
+  $("#pinIn").value = "";
   openSheet("pinSheet");
-  setTimeout(() => { const i = $("#pinIn"); i.value = ""; i.focus(); }, 30);
+  setTimeout(() => { if (document.activeElement !== $("#pinIn")) $("#pinIn").focus(); }, 30);
 }
 function renderPin(bad) {
   $("#pinErr").textContent = bad ? t("pinBad") : "";
@@ -2240,6 +2447,8 @@ function renderHelp() {
     <div class="howto mine"><span class="ic">${I.SHOP}</span><div><h3>${esc(t("h1T"))}</h3><p>${fillH("h1P", { list })}</p></div></div>
     <div class="howto rival"><span class="ic">${I.BINO}</span><div><h3>${esc(t("h2T"))}</h3><p>${esc(t("h2P"))}</p></div></div>
     <div class="howto opp"><span class="ic">${I.DONE}</span><div><h3>${esc(t("h3T"))}</h3><p>${esc(t("h3P"))}</p></div></div>
+    <div class="howto mine"><span class="ic">${I.EDIT}</span><div><h3>${esc(t("h5T"))}</h3><p>${esc(t("h5P"))}</p></div></div>
+    <div class="howto rival"><span class="ic">${I.GEAR}</span><div><h3>${esc(t("h6T"))}</h3><p>${esc(t("h6P"))}</p></div></div>
     <p class="howto-note">${esc(t("h4P"))}</p>`;
 }
 function maybeHelp() {
@@ -2278,6 +2487,9 @@ document.addEventListener("click", e => {
     return;
   }
   const nd = tg.closest("[data-nextdone]"); if (nd) { toggle(nd.dataset.nextdone); return; }
+  const dt = tg.closest("[data-dtick]"); if (dt) { if (dt.getAttribute("aria-disabled") !== "true") toggle(dt.dataset.dtick).then(() => { renderDetails(); focusSel('[data-k="rtick"]'); }); return; }
+  const rr = tg.closest("[data-rowsretry]");
+  if (rr) { const m = remote.list.find(x => x.d === rr.dataset.rowsretry); rowsErr.delete(rr.dataset.rowsretry); renderList(true); if (m) fetchRows(m).then(() => { rebuild(); renderAll(); renderLists(); }); return; }
   const ns = tg.closest("[data-nextskip]"); if (ns) { skipped.add(ns.dataset.nextskip); renderNext(); return; }
 
   /* toolbar */
@@ -2301,7 +2513,7 @@ document.addEventListener("click", e => {
   /* shops & competitors sheet */
   const tb = tg.closest("[data-tab]"); if (tb) { setTab(tb.dataset.tab); renderLists(); return; }
   const su = tg.closest("[data-suse]"); if (su) { setCur(su.dataset.suse); clearJust(); renderAll(); renderLists(); renderHelp(); return; }
-  const sm = tg.closest("[data-smove]"); if (sm) { moveShopToComp(sm.dataset.smove); return; }
+  const sm = tg.closest("[data-smove]"); if (sm) { if (sm.getAttribute("aria-disabled") === "true") { $("#lastHint").hidden = false; return; } moveShopToComp(sm.dataset.smove); return; }
   const sd = tg.closest("[data-sdel]");
   if (sd) {
     if (sd.getAttribute("aria-disabled") === "true") { $("#lastHint").hidden = false; return; }
@@ -2320,7 +2532,12 @@ document.addEventListener("click", e => {
   }
   const sn = tg.closest("[data-sno]"); if (sn) { const d = sn.dataset.sno; shopConfirm = ""; renderShopsPanel(); focusSel(`[data-sdel="${CSS.escape(d)}"]`); return; }
   const sr = tg.closest("[data-srestore]");
-  if (sr) { const d = sr.dataset.srestore, n = ticksOf(d); storeOp("restore", d).then(ok => { if (ok) toast(fillH("tShopBack", { d: bdi(d), n: NF.format(n) }), () => { setCur(d); clearJust(); renderAll(); renderLists(); }, t("useNow")); }); return; }
+  if (sr) {
+    const d = sr.dataset.srestore;
+    if (COMPS.some(c => c.d === d)) { $("#sIn").value = d; renderShopGuard(d); return; }   // it is a competitor now: ask instead of putting it in both lists
+    storeOp("restore", d).then(ok => { if (ok) { shopBackToast(d); focusSel(`[data-sdel="${CSS.escape(d)}"]`); } });
+    return;
+  }
   const gmc = tg.closest("[data-gmovec]"); if (gmc) { moveCompToShop(gmc.dataset.gmovec); return; }
   const gms = tg.closest("[data-gmoves]"); if (gms) { moveShopToComp(gms.dataset.gmoves); return; }
   const gc = tg.closest("[data-gclear]");
@@ -2399,15 +2616,20 @@ document.addEventListener("submit", e => {
   if (id === "cForm") { clearTimeout(cTimer); if (!pulling) checkComp($("#cIn").value); }
   if (id === "csvForm") importCsv(document.getElementById("csvD").value);
   if (id === "pinForm") {
-    try { localStorage.setItem(PIN_KEY, $("#pinIn").value); } catch (er) {}
+    if (!normPin($("#pinIn").value)) { $("#pinIn").focus(); return; }
+    try { localStorage.setItem(PIN_KEY, normPin($("#pinIn").value)); } catch (er) {}
+    const rs = pinRetries; pinRetries = [];
     closeSheet("pinSheet");
-    const r = pinRetry; pinRetry = null;
-    if (r) Promise.resolve(r()).then(res => { if (res !== false && !$("#pinSheet").open && !$("#toast").classList.contains("show")) toast(esc(t("tPinOk")), null); });
+    (async () => {
+      let res;
+      for (const r of rs) res = await r();
+      if (res === true && !$("#pinSheet").open && !$("#toast").classList.contains("show")) toast(esc(t("tPinOk")), null);
+    })();
   }
 });
 
 document.addEventListener("keydown", e => {
-  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && undoFn && !e.target.closest("input, textarea")) { e.preventDefault(); $("#undoBtn").click(); return; }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && undoFn && toastUndo && !e.target.closest("input, textarea")) { e.preventDefault(); $("#undoBtn").click(); return; }
   if (e.key === "Escape" && e.target.id === "q" && $("#toolbar").classList.contains("searching")) { e.preventDefault(); closeSearch(); return; }
   const tabEl = e.target.closest && e.target.closest('[role="tab"]');
   if (tabEl && ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"].includes(e.key)) {
@@ -2416,22 +2638,21 @@ document.addEventListener("keydown", e => {
 });
 
 // Escape inside an inline delete confirm cancels the confirm, not the sheet
-$("#cdlg").addEventListener("cancel", e => {
-  if (shopConfirm || compConfirm) {
-    e.preventDefault();
-    const d = shopConfirm || compConfirm, isShop = !!shopConfirm;
-    shopConfirm = ""; compConfirm = ""; renderLists();
-    focusSel(isShop ? `[data-sdel="${CSS.escape(d)}"]` : `[data-cdel="${CSS.escape(d)}"]`);
-  }
-});
+const cancelConfirm = () => {
+  const d = shopConfirm || compConfirm, isShop = !!shopConfirm;
+  shopConfirm = ""; compConfirm = ""; renderLists();
+  focusSel(isShop ? `[data-sdel="${CSS.escape(d)}"]` : `[data-cdel="${CSS.escape(d)}"]`);
+};
+$("#cdlg").addEventListener("keydown", e => { if (e.key === "Escape" && (shopConfirm || compConfirm)) { e.preventDefault(); e.stopPropagation(); cancelConfirm(); } });
+$("#cdlg").addEventListener("cancel", e => { if (shopConfirm || compConfirm) { e.preventDefault(); cancelConfirm(); } });
 document.addEventListener("close", e => {   // capture: 'close' does not bubble
   const dlg = e.target;
   if (!(dlg instanceof HTMLDialogElement)) return;
   reparentToast();
-  if (dlg.id === "help") { try { localStorage.setItem("karinex-help-v1", "1"); } catch (er) {} }
+  if (dlg.id === "help") { try { localStorage.setItem("karinex-help-v1", "1"); } catch (er) {} pulseSetup(); }
   if (dlg.id === "rowSheet") detailsD = "";
   if (dlg.id === "cdlg") { shopConfirm = ""; compConfirm = ""; }
-  if (dlg.id === "pinSheet") pinRetry = null;
+  if (dlg.id === "pinSheet" && !dlg.open) pinRetries = [];   // closed without a PIN (it may already be open again for a retry)
   const k = dlg.dataset.ret;
   delete dlg.dataset.ret;
   if (k) requestAnimationFrame(() => { const el = document.querySelector(`[data-k="${CSS.escape(k)}"]`); if (el && !topDialog()) el.focus(); });
@@ -2481,32 +2702,63 @@ async function migrateLocal(j) {           // one-time: ticks/shops made while s
   for (const [d, m] of Object.entries(o.done || {})) { const n = normalize({ stores: m }); if (n) batch[d] = n; }
   let n = 0;
   if (Object.keys(batch).length) n = (await api({ batch })).n || 0;
-  if (!(Array.isArray(j.storeList) && j.storeList.length) && Array.isArray(o.stores) && o.stores.length)
-    await api({ storeList: o.stores.concat((j.stores || []).filter(x => !o.stores.includes(x))) });
+  if (Array.isArray(o.stores) && o.stores.length) {
+    if (Array.isArray(j.storeList) && j.storeList.length) await api({ stores: o.stores });   // adds this device's own shops, never brings back deleted ones
+    else await api({ storeList: o.stores.concat((j.stores || []).filter(x => !o.stores.includes(x))) });
+  }
   o.migrated = new Date().toISOString();
   try { localStorage.setItem(LS, JSON.stringify(o)); } catch (e) {}
   return n;
 }
+const dbUsedBefore = () => { try { return !!localStorage.getItem(LSDB) || !!(JSON.parse(localStorage.getItem(LS) || "null") || {}).migrated; } catch (e) { return false; } };
+function goOffline() {   // sync was on before but the server does not answer: show the last synced state read-only and retry
+  if (mode !== "offline") {
+    mode = "offline";
+    try {
+      const c = JSON.parse(localStorage.getItem(LSDB) || "null");
+      if (c) { if (Array.isArray(c.stores) && c.stores.length) stores = c.stores; removedStores = c.removed || []; done = new Map(Object.entries(c.done || {})); if (!stores.includes(cur)) setCur(stores[0]); }
+    } catch (e) {}
+    showErr(t("offline"));
+    renderAll(); renderLists();
+  }
+  clearTimeout(retryTimer);
+  retryTimer = setTimeout(() => load(false), retryMs);
+  retryMs = Math.min(retryMs * 2, 60000);
+}
 async function load(first) {
-  try {
-    const r = await fetch("/api/marks", { cache: "no-store" });
-    if (!r.ok) throw 0;
-    let j = await r.json();
-    if (j.configured === false) { srvMarks = j; throw 0; }
-    srvMarks = j;
-    if (mode !== "db") {
-      let moved = 0;
-      try { moved = await migrateLocal(j); } catch (e) { if (e && e.code === "pin") askPin(() => load(false)); }
-      migratedN = moved;
-      if (moved || mode === "local") { try { j = await (await fetch("/api/marks", { cache: "no-store" })).json(); } catch (e) {} }
+  const g = opGen;
+  let r;
+  try { r = await fetch("/api/marks", { cache: "no-store" }); } catch (e) { r = null; }
+  let j = null;
+  if (r && r.ok) { try { j = await r.json(); } catch (e) {} }
+  if (!j) {   // network error or 5xx: never fall back to an old browser copy once sync was used
+    if (mode === "offline" || ((first || mode === "loading") && dbUsedBefore())) goOffline();
+    else if (first) toLocal();
+    return;
+  }
+  if (j.configured === false) { srvMarks = j; if (first || mode === "loading") toLocal(); return; }
+  srvMarks = j;
+  if (mode !== "db") {
+    let moved = 0;
+    try { moved = await migrateLocal(j); }
+    catch (e) {
+      if (e && (e.code === "pin" || e.code === "pinlock")) {   // keep the local data until the PIN is known, so the retry migrates
+        if (mode === "loading") { mode = "local"; loadLocal(); renderAll(); renderLists(); }
+        if (e.code === "pin") askPin(() => load(false)); else showErr(t("pinlock"));
+        return;
+      }
     }
-    const sig = JSON.stringify([j.done, j.storeList || j.stores, j.removedStores]);
-    if (mode === "db" && sig === marksSig) return;
-    marksSig = sig;
-    applyServer(j);
-    mode = "db";
-    renderAll(); renderLists(); renderHelp();
-  } catch (e) { if (first) toLocal(); }
+    migratedN = moved;
+    if (moved || mode === "local") { try { j = await (await fetch("/api/marks", { cache: "no-store" })).json(); } catch (e) {} }
+  } else if (g !== opGen || storeBusy || pending.size) return;   // a change was made while this request was on its way
+  const sig = JSON.stringify([j.done, j.storeList || j.stores, j.removedStores]);
+  if (mode === "db" && sig === marksSig) return;
+  marksSig = sig;
+  if (mode === "offline") { hideErr(); retryMs = 5000; }
+  applyServer(j);
+  mode = "db";
+  try { localStorage.setItem(LSDB, JSON.stringify({ stores, removed: removedStores, done: Object.fromEntries(done), at: new Date().toISOString() })); } catch (e) {}
+  renderAll(); renderLists(); renderHelp();
 }
 function poll() {
   if (document.hidden) return;
@@ -2519,10 +2771,15 @@ document.querySelectorAll("[data-i]").forEach(el => { el.outerHTML = I[el.datase
 try { const c = localStorage.getItem(LS_CUR); if (c) cur = c; } catch (e) {}
 rebuild();
 setLang(location.hash.slice(1));
+function pulseSetup() {
+  if (setupState().s !== "todo" || window.__pulsed) return;
+  window.__pulsed = true;
+  const b = $("#setupBtn"); b.classList.add("pulse"); setTimeout(() => b.classList.remove("pulse"), 4000);
+}
 Promise.all([load(true), loadComps(true)]).then(() => {
   renderAll(); renderLists();
   maybeHelp();
-  if (setupState().s === "todo") { const b = $("#setupBtn"); b.classList.add("pulse"); setTimeout(() => b.classList.remove("pulse"), 4000); }
+  if (!$("#help").open) pulseSetup();
 });
 setInterval(poll, 30000);
 </script>
