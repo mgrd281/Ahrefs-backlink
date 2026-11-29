@@ -1721,7 +1721,7 @@ async function migrateLocalComps(j) {   // competitors pulled/imported while sha
     if (!rc || have.has(m.d)) continue;
     try { await capi({ action: "import", meta: m, rows: rc.rows }); } catch (e) { if (e && e.code === "limit") break; if (e && (e.code === "pin" || e.code === "pinlock")) throw e; }
   }
-  for (const d of o.hidden || []) if (!(j.hidden || []).includes(d) && DATA.comps.some(c => c.n === d)) { try { await capi({ action: "remove", domain: d }); } catch (e) { if (e && e.code === "pin") throw e; } }
+  for (const d of o.hidden || []) if (!(j.hidden || []).includes(d) && !have.has(d) && DATA.comps.some(c => c.n === d)) { try { await capi({ action: "remove", domain: d }); } catch (e) { if (e && e.code === "pin") throw e; } }
   for (const [d, v] of Object.entries(o.over || {})) if (!(d in (j.over || {}))) { try { await capi({ action: "spam", domain: d, value: v }); } catch (e) { if (e && e.code === "pin") throw e; } }
   o.migrated = new Date().toISOString();
   try { localStorage.setItem(LSC, JSON.stringify(o)); } catch (e) {}
