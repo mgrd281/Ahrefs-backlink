@@ -6,13 +6,15 @@
 //   TRACKER_PIN        – optional; wenn gesetzt, braucht jede Änderung (und jeder Ahrefs-Abruf) diese PIN.
 //   AHREFS_MAX_ROWS    – optional; Obergrenze verweisender Domains pro Abruf (Standard 20000).
 //
-// GET  /api/competitors            → Liste, Spam-Korrekturen, eigene Links, Fähigkeiten (ahrefs/pin)
+// GET  /api/competitors            → Liste, Papierkorb, Spam-Korrekturen, eigene Links, Fähigkeiten (ahrefs/pin)
 // GET  /api/competitors?d=x.de     → alle gespeicherten Zeilen eines Wettbewerbers
 // POST {action:"preview", domain}  → DR, Anzahl verweisender Domains, geschätzte Kosten, übrige API-Units
 // POST {action:"pull", domain, traffic, limit, stores, exclude}  → zieht alle Backlinks (1 pro Domain) und speichert sie
 //      stores: eigene Shops, deren vorhandene Links (neu) abgefragt werden sollen; exclude: Domains, die keine Chance sind
 // POST {action:"import", meta, rows} → speichert Zeilen aus einem CSV-Import (oder stellt einen gelöschten Wettbewerber wieder her)
-// POST {action:"remove", domain} / {action:"unhide", domain} / {action:"spam", domain, value}
+// POST {action:"remove", domain}   → in den Papierkorb (Zeilen bleiben 30 Tage gespeichert)
+// POST {action:"restore", domain}  → aus dem Papierkorb zurückholen, ohne Ahrefs-Units zu verbrauchen
+// POST {action:"unhide", domain} / {action:"spam", domain, value} / {action:"pinCheck"} (prüft nur die PIN)
 //
 // Zeilenformat (kompakt): [domain, dr, traffic(-1 = unbekannt), dofollow(1/0/-1), ahrefsSpam(1/0), url, neu(1/0)]
 
@@ -29,11 +31,16 @@ const COST_ROW = 5, COST_TRAFFIC = 10;      // API-Units pro Zeile laut Ahrefs (
 
 const K_LIST = "tracker:comps";
 const K_HIDDEN = "tracker:comps:hidden";
+const K_TRASH = "tracker:comps:trash";
+const TRASH_DAYS = 30, MAX_TRASH = 15;
 const K_OVER = "tracker:spam";
 const K_OWN = "tracker:own";
+const K_LOCK = "tracker:comps:lock";
+const LOCK_MS = 20000;
 const K_DATA = d => `tracker:bl:${d}`;
 
 const hasKV = () => !!(KV_URL && KV_TOKEN);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 async function redis(cmd) {
   const r = await fetch(KV_URL, {
@@ -48,6 +55,23 @@ async function getJSON(key, def) {
   try { const v = await redis(["GET", key]); return v ? JSON.parse(v) : def; } catch (e) { if (e instanceof SyntaxError) return def; throw e; }
 }
 const setJSON = (key, val) => redis(["SET", key, JSON.stringify(val)]);
+const parseArr = v => { try { const a = v ? JSON.parse(v) : []; return Array.isArray(a) ? a : []; } catch (e) { return []; } };
+// list, bin and hidden list in one MGET, so a reader never sees half of a change
+const readState = async () => (await redis(["MGET", K_LIST, K_TRASH, K_HIDDEN])).map(parseArr);
+
+// Every change to the list, the bin or the hidden list runs under one Redis lock (SET NX PX). Without it two requests
+// interleave their read-modify-write steps and a removed competitor can end up in neither list nor bin.
+// wait = 0: give up at once if another change holds the lock.
+async function withLock(fn, wait = 10000) {
+  const token = Math.random().toString(36).slice(2) + Date.now().toString(36);
+  const t0 = Date.now();
+  while ((await redis(["SET", K_LOCK, token, "NX", "PX", String(LOCK_MS)])) !== "OK") {
+    if (Date.now() - t0 >= wait) { const e = new Error("busy"); e.code = "busy"; throw e; }
+    await sleep(60 + Math.random() * 120);
+  }
+  try { return await fn(); }
+  finally { try { if ((await redis(["GET", K_LOCK])) === token) await redis(["DEL", K_LOCK]); } catch (e) {} }
+}
 
 async function saveRows(d, rows) {
   const s = JSON.stringify(rows);
@@ -191,25 +215,53 @@ function cleanMeta(m, d, n) {
     n,
     src: m && m.src === "api" ? "api" : "csv",
     tr: !!(m && m.tr),
+    lim: m && Number.isInteger(m.lim) && m.lim >= 0 ? Math.min(m.lim, MAX_ROWS) : 0,
   };
 }
 
 /* ---------- Speicher-Helfer ---------- */
 
-async function putCompetitor(meta, rows) {
-  const list = await getJSON(K_LIST, []);
-  const old = list.find(x => x.d === meta.d);
-  if (!old && list.length >= MAX_COMPS) { const e = new Error("limit"); e.code = "limit"; throw e; }
-  const ch = await saveRows(meta.d, rows);
-  if (old && old.ch > ch) await redis(["DEL", ...Array.from({ length: old.ch - ch }, (_, i) => `${K_DATA(meta.d)}:${ch + i}`)]);
-  const full = Object.assign({}, meta, { ch });
-  const next = old ? list.map(x => (x.d === meta.d ? full : x)) : list.concat(full);
-  await setJSON(K_LIST, next);
-  await setJSON(K_HIDDEN, (await getJSON(K_HIDDEN, [])).filter(x => x !== meta.d));
-  return full;
+async function putCompetitor(meta, rows, wait) {
+  return withLock(async () => {
+    const [list, trash, hidden] = await readState();
+    const old = list.find(x => x.d === meta.d);
+    if (!old && list.length >= MAX_COMPS) { const e = new Error("limit"); e.code = "limit"; throw e; }
+    const binned = trash.find(x => x.d === meta.d);
+    const oldCh = Math.max((old && old.ch) || 0, (binned && binned.ch) || 0);
+    const ch = await saveRows(meta.d, rows);
+    if (oldCh > ch) await redis(["DEL", ...Array.from({ length: oldCh - ch }, (_, i) => `${K_DATA(meta.d)}:${ch + i}`)]);
+    const full = Object.assign({}, meta, { ch });
+    const next = old ? list.map(x => (x.d === meta.d ? full : x)) : list.concat(full);
+    await setJSON(K_LIST, next);                 // list before bin: for a moment in both, never in neither
+    if (binned) await setJSON(K_TRASH, trash.filter(x => x.d !== meta.d));
+    if (hidden.includes(meta.d)) await setJSON(K_HIDDEN, hidden.filter(x => x !== meta.d));
+    return full;
+  }, wait);
 }
 
-const publicMeta = m => ({ d: m.d, dr: m.dr, at: m.at, n: m.n, src: m.src, tr: !!m.tr });
+// lim null = pulled before the limit was stored, so the last choice is unknown
+const publicMeta = m => ({ d: m.d, dr: m.dr, at: m.at, n: m.n, src: m.src, tr: !!m.tr, lim: Number.isInteger(m.lim) ? m.lim : null });
+const publicTrash = m => Object.assign(publicMeta(m), { removedAt: m.removedAt });
+
+// Papierkorb aufräumen: Einträge älter als TRASH_DAYS oder über MAX_TRASH endgültig löschen (changed = Liste wurde geändert, immer speichern).
+// Ein Eintrag für einen Wettbewerber, der in der aktiven Liste steht, ist veraltet: nur der Eintrag geht, nie seine Zeilen.
+// Nur unter withLock aufrufen, mit der Liste aus demselben Lesevorgang.
+async function pruneTrash(trash, changed, list) {
+  const cut = Date.now() - TRASH_DAYS * 864e5;
+  const active = new Set(list.map(x => x.d));
+  const keep = [], drop = [];
+  trash.slice().sort((a, b) => Date.parse(b.removedAt) - Date.parse(a.removedAt)).forEach(m => {
+    if (!active.has(m.d) && !keep.some(k => k.d === m.d) && keep.length < MAX_TRASH && Date.parse(m.removedAt) > cut) keep.push(m); else drop.push(m);
+  });
+  const kept = new Set(keep.map(m => m.d));
+  for (const m of drop) if (!active.has(m.d) && !kept.has(m.d)) await dropRows(m.d, m.ch);
+  if (drop.length || changed) await setJSON(K_TRASH, keep);
+  return keep;
+}
+const needsPrune = (trash, list) => {
+  const cut = Date.now() - TRASH_DAYS * 864e5, seen = new Set(list.map(x => x.d));
+  return trash.length > MAX_TRASH || trash.some(m => { const bad = seen.has(m.d) || !(Date.parse(m.removedAt) > cut); seen.add(m.d); return bad; });
+};
 
 async function readOwn() {
   const flat = (await redis(["HGETALL", K_OWN])) || [];
@@ -224,6 +276,7 @@ function sendErr(res, e) {
     return res.status(502).json({ error: code, status: e.status, detail: e.message });
   }
   if (e && e.code === "limit") return res.status(409).json({ error: "limit", max: MAX_COMPS });
+  if (e && e.code === "busy") return res.status(503).json({ error: "busy" });
   return res.status(500).json({ error: "storage" });
 }
 
@@ -247,10 +300,18 @@ module.exports = async (req, res) => {
         return res.status(200).json({ d, at: meta.at, rows });
       }
       if (!hasKV()) return res.status(200).json(Object.assign({ configured: false }, caps));
-      const [list, hidden, overFlat, own] = await Promise.all([getJSON(K_LIST, []), getJSON(K_HIDDEN, []), redis(["HGETALL", K_OVER]), readOwn()]);
+      let [[list, trash, hidden], overFlat, own] = await Promise.all([readState(), redis(["HGETALL", K_OVER]), readOwn()]);
       const over = {};
       for (let i = 0; i < (overFlat || []).length; i += 2) over[overFlat[i]] = overFlat[i + 1] === "1" ? 1 : 0;
-      return res.status(200).json(Object.assign({ configured: true, list: list.map(publicMeta), hidden, over, own }, caps));
+      if (needsPrune(trash, list)) {
+        try {
+          [list, trash, hidden] = await withLock(async () => { const [l, tr, h] = await readState(); return [l, await pruneTrash(tr, false, l), h]; }, 0);
+        } catch (e) {
+          if (e.code !== "busy") throw e;          // another change is running: prune on a later request
+          trash = trash.filter(m => !list.some(x => x.d === m.d));
+        }
+      }
+      return res.status(200).json(Object.assign({ configured: true, list: list.map(publicMeta), hidden, over, own, trash: trash.map(publicTrash) }, caps));
     }
 
     if (req.method !== "POST") { res.setHeader("Allow", "GET, POST"); return res.status(405).json({ error: "method" }); }
@@ -258,6 +319,7 @@ module.exports = async (req, res) => {
     let body = req.body || {};
     if (typeof body === "string") { try { body = JSON.parse(body || "{}"); } catch (e) { body = {}; } }
     const action = body.action;
+    if (action === "pinCheck") return res.status(200).json({ ok: true });
 
     if (action === "preview" || action === "pull") {
       if (!AHREFS_KEY) return res.status(400).json({ error: "nokey" });
@@ -300,18 +362,18 @@ module.exports = async (req, res) => {
       ]);
       const raw = bl.backlinks || [];
       const rows = toRows(raw, d, stores.concat(exclude), prev);
-      const meta = { d, dr, at: new Date().toISOString(), n: rows.length, src: "api", tr: traffic };
+      const meta = { d, dr, at: new Date().toISOString(), n: rows.length, src: "api", tr: traffic, lim: limit >= MAX_ROWS ? 0 : limit };
       const own = {};
       for (const o of ownRes) if (o) own[o.s] = { at: meta.at, list: o.list };
 
       let saved = false;
       if (hasKV()) {
-        await putCompetitor(meta, rows);
+        await putCompetitor(meta, rows, 30000);   // the units are spent: wait longer for the lock than other changes do
         for (const [s, v] of Object.entries(own)) await redis(["HSET", K_OWN, s, JSON.stringify(v)]);
         saved = true;
       }
       const left = await unitsLeft();
-      return res.status(200).json({ meta, rows, own, saved, left, more: raw.length >= limit && limit >= MAX_ROWS });
+      return res.status(200).json({ meta: publicMeta(meta), rows, own, saved, left, more: raw.length >= limit && limit >= MAX_ROWS });
     }
 
     if (!hasKV()) return res.status(400).json({ error: "nodb" });
@@ -327,17 +389,45 @@ module.exports = async (req, res) => {
     if (action === "remove") {
       const d = normDomain(body.domain);
       if (!d) return res.status(400).json({ error: "domain" });
-      const list = await getJSON(K_LIST, []);
-      const old = list.find(x => x.d === d);
-      if (old) { await setJSON(K_LIST, list.filter(x => x.d !== d)); await dropRows(d, old.ch); }
-      const hidden = await getJSON(K_HIDDEN, []);
-      if (!hidden.includes(d)) await setJSON(K_HIDDEN, hidden.concat(d).slice(-50));
+      await withLock(async () => {
+        const [list, trash, hidden] = await readState();
+        const old = list.find(x => x.d === d);
+        if (old) {
+          const rest = list.filter(x => x.d !== d);
+          // bin before list: for a moment in both, never in neither
+          await pruneTrash(trash.filter(x => x.d !== d).concat(Object.assign({}, old, { removedAt: new Date().toISOString() })), true, rest);
+          await setJSON(K_LIST, rest);
+        }
+        if (!hidden.includes(d)) await setJSON(K_HIDDEN, hidden.concat(d).slice(-50));
+      });
       return res.status(200).json({ ok: true });
+    }
+
+    if (action === "restore") {
+      const d = normDomain(body.domain);
+      if (!d) return res.status(400).json({ error: "domain" });
+      const out = await withLock(async () => {
+        const [list, trash, hidden] = await readState();
+        const m = trash.find(x => x.d === d);
+        if (!m) return [404, { error: "unknown" }];
+        if (!list.some(x => x.d === d)) {
+          if (list.length >= MAX_COMPS) return [409, { error: "limit", max: MAX_COMPS }];
+          const meta = Object.assign({}, m); delete meta.removedAt;
+          await setJSON(K_LIST, list.concat(meta));     // list before bin
+        }
+        await setJSON(K_TRASH, trash.filter(x => x.d !== d));
+        if (hidden.includes(d)) await setJSON(K_HIDDEN, hidden.filter(x => x !== d));
+        return [200, { ok: true, meta: publicMeta(m) }];
+      });
+      return res.status(out[0]).json(out[1]);
     }
 
     if (action === "unhide") {
       const d = normDomain(body.domain);
-      await setJSON(K_HIDDEN, (await getJSON(K_HIDDEN, [])).filter(x => x !== d));
+      await withLock(async () => {
+        const hidden = await getJSON(K_HIDDEN, []);
+        if (hidden.includes(d)) await setJSON(K_HIDDEN, hidden.filter(x => x !== d));
+      });
       return res.status(200).json({ ok: true });
     }
 
